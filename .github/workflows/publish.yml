@@ -16,5 +16,6 @@ jobs:
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
+      - run: sleep 20 # GitHub needs a moment before it can find what was just uploaded
       - id: deploy
         uses: actions/deploy-pages@v4
