@@ -44,11 +44,10 @@ aside section:first-child p::first-letter { float: left; padding: 3px 6px 0 0; f
 .entries.soon { display: grid; place-content: center; padding-bottom: 26px; text-align: center; } .entries.soon h2 { font-size: clamp(40px, 7cqw, 64px); font-weight: 900; letter-spacing: -.014em; }
 /* the owl in the corner */
 .owl { width: 146px; align-self: end; margin: auto 0 0 24px; padding-top: 22px; overflow: visible; opacity: .85; }
-.owl :is(.eye, .pupil, .hat) { transform-box: fill-box; transform-origin: center; }
-.owl .eye { animation: blink 7s infinite; } .owl .pupil { animation: glance 14s infinite ease-in-out; }
-.owl .hat { transform-origin: 20% 90%; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); } .owl:hover .hat { transform: translateY(-5px) rotate(-12deg); }
-@keyframes blink { 0%, 95%, 99%, 100% { transform: none; } 97% { transform: scaleY(.06); } }
-@keyframes glance { 0%, 40%, 62%, 100% { transform: none; } 44%, 50% { transform: translateX(-3px); } 54%, 59% { transform: translateX(3px); } }
+.owl .lid { opacity: 0; animation: blink 7s infinite; } .owl .pupil { animation: glance 14s infinite ease-in-out; }
+.owl .hat { transform-origin: 54px 43px; transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); } .owl:hover .hat { transform: rotate(-13deg); }
+@keyframes blink { 0%, 95.9%, 98.1%, 100% { opacity: 0; } 96%, 98% { opacity: 1; } }
+@keyframes glance { 0%, 40%, 62%, 100% { transform: none; } 44%, 50% { transform: translateX(-2.2px); } 54%, 59% { transform: translateX(2.2px); } }
 
 /* one piece */
 .piece { max-width: 660px; margin: clamp(24px, 4cqw, 46px) auto 0; }
