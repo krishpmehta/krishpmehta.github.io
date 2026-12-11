@@ -9,9 +9,9 @@ export const makePen=(R,S,spot,fill)=>{
   fragmentShader:'layout(location=0) out vec4 a;layout(location=1) out vec4 b;layout(location=2) out vec4 k;uniform float id,cut,flat_,hot;uniform vec3 col,emi;uniform sampler2D map;in vec3 nn;in float z;in vec2 u;void main(){vec4 m=texture(map,u);if(m.a<cut)discard;vec3 q=normalize(nn);if(!gl_FrontFacing)q=-q;float f=max(flat_,2.*step(.02,dot(emi,vec3(1.))));a=vec4(q,1./z);b=vec4(0.,0.,id,f+hot);k=vec4(m.rgb*col+emi,1.);}'})});
  spot.decay=0;spot.penumbra=.12;spot.shadow.camera.near=.5;spot.shadow.bias=-.0006;spot.shadow.normalBias=.03;fill.position.set(2,5,4);S.add(new T.AmbientLight('#fff',.75));S.background=S.fog=null;
  const G=new T.WebGLRenderTarget(4,4,{count:3,type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter}),LT=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType}),white=new T.MeshLambertMaterial({color:'#fff',side:2});
- const un={A:{value:G.textures[0]},B:{value:G.textures[1]},K:{value:G.textures[2]},L:{value:LT.texture},px:{value:new T.Vector2()},w:{value:1},lamp:{value:1},shade:{value:new T.Vector3()}};
+ const un={A:{value:G.textures[0]},B:{value:G.textures[1]},K:{value:G.textures[2]},L:{value:LT.texture},px:{value:new T.Vector2()},w:{value:1},lamp:{value:1},halo:{value:0},shade:{value:new T.Vector3()}};
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,uniforms:un,vertexShader:'out vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`out vec4 o;in vec2 u;uniform sampler2D A,B,K,L;uniform vec2 px;uniform float w,lamp;uniform vec3 shade;
+ fragmentShader:`out vec4 o;in vec2 u;uniform sampler2D A,B,K,L;uniform vec2 px;uniform float w,lamp,halo;uniform vec3 shade;
  const vec3 INK=vec3(.0075,.006,.0055),ROOM=vec3(.0042,.0036,.0034),Y=vec3(.21,.72,.07);
  void main(){vec2 m=1.5*w*px,v=clamp(u,m,1.-m);vec4 a=texture(A,v),b=texture(B,v);vec3 k=texture(K,v).rgb;float obj=step(.5,b.z),e=0.,hot=mod(b.w,2.),lm=dot(k,Y)*obj;
  for(int i=0;i<4;i++){float t=float(i)*.7854;vec2 d=vec2(cos(t),sin(t))*w*px;vec4 a1=texture(A,v+d),a2=texture(A,v-d),b1=texture(B,v+d),b2=texture(B,v-d);hot=max(hot,max(mod(b1.w,2.),mod(b2.w,2.)));lm=max(lm,max(dot(texture(K,v+d).rgb,Y),dot(texture(K,v-d).rgb,Y)));
@@ -25,12 +25,13 @@ export const makePen=(R,S,spot,fill)=>{
  c=mix(ROOM,c,obj);
  vec3 line=mix(c*.5+vec3(.20,.175,.14)*(.35+.65*lamp),INK,smoothstep(.03,.085,lm));
  vec3 glow=hot>.95?vec3(.62,.025,.02):vec3(.8,.33,.04);c=mix(c,mix(line,glow,min(1.,hot*1.1)),e);
+ if(halo>0.){float own=mod(b.w,2.),g=0.;for(int i=0;i<30;i++){float t=float(i)*2.4,d=1.5+float(i)*.36;g+=mod(texture(B,v+vec2(cos(t),sin(t))*d*w*px).w,2.);}c=mix(c,vec3(1.,.42,.04),own>0.?own*.1:min(1.,g/13.)*.85);}
  c=min(c,1.);o=vec4(mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1.);}`}));quad.frustumCulled=false;
  const Q=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1);Q.add(quad);
  return {
   size(W,H,small){const k=R.getPixelRatio();G.setSize(W*k,H*k);LT.setSize(W*k/2,H*k/2);un.px.value.set(1/(W*k),1/(H*k));un.w.value=k*(small?.65:.8)},
   hot(g,on){g?.traverse(m=>{if(m.isMesh)m.userData.pen.uniforms.hot.value=on})},
-  render(cam,lamp,glow,gi){un.lamp.value=lamp;const d=1-lamp,f=(a,b,c)=>a*lamp+b*d+c*gi*(.28+.3*d);un.shade.value.set(f(.47,.115,glow.r),f(.375,.1,glow.g),f(.32,.12,glow.b));spot.intensity=4.2;fill.intensity=1.1;
+  render(cam,lamp,glow,gi,halo=0){un.halo.value=halo;un.lamp.value=lamp;const d=1-lamp,f=(a,b,c)=>a*lamp+b*d+c*gi*(.28+.3*d);un.shade.value.set(f(.47,.115,glow.r),f(.375,.1,glow.g),f(.32,.12,glow.b));spot.intensity=4.2;fill.intensity=1.1;
    S.overrideMaterial=white;R.setRenderTarget(LT);R.setClearColor('#000',0);R.render(S,cam);S.overrideMaterial=null;
    list.forEach(m=>m.material=m.userData.pen);R.shadowMap.autoUpdate=false;R.setRenderTarget(G);R.render(S,cam);R.shadowMap.autoUpdate=true;list.forEach(m=>m.material=m.userData.col);
    R.setRenderTarget(null);R.render(Q,qc)}}

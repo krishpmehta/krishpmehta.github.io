@@ -73,12 +73,12 @@ const pics=apps.map(a=>{const c=document.createElement('canvas');c.width=c.heigh
 let big=0;
 /* the screen is three layers, so a moving caret or a growing icon only redraws its own strip */
 const F='Gambarino,serif',TX=()=>phone?96:104,TY=()=>phone?160:170;
-const gnd=tex(1640*SK,700*SK,x=>{x.save();x.scale(SK,SK);x.fillStyle='#16171b';x.fillRect(0,0,1640,700);drawLoom(x);x.textAlign='left';x.fillStyle=SOFT;x.font=`400 ${phone?100:78}px ${F}`;x.fillText('I am Krish, I',TX(),TY());
+const gnd=tex(1640*SK,700*SK,x=>{x.save();x.scale(SK,SK);x.fillStyle='#16171b';x.fillRect(0,0,1640,700);drawLoom(x);x.textAlign='left';x.fillStyle=SOFT;x.font=`400 ${phone?100:78}px ${F}`;x.fillText('I’m Krish!',TX(),TY());
  if(!phone){const d=new Date();x.textAlign='right';x.fillStyle='#fff6e2e0';x.font=`400 30px ${F}`;x.fillText(d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'   '+d.toTimeString().slice(0,5),1600,58)}x.restore()});
 const strip=(X,Y,w,h,draw)=>({X,Y,w,h,t:tex(w*SK,h*SK,x=>{x.save();x.scale(SK,SK);x.drawImage(gnd.image,X*SK,Y*SK,w*SK,h*SK,0,0,w,h);x.translate(-X,-Y);draw(x);x.restore()})});
 const tag=(x,i,p)=>{const f=phone?76:30,bh=f*1.66,X=p.x;x.font=`400 ${f}px ${F}`;x.textAlign='center';const k=x.measureText(apps[i][0]).width+f*1.3,y=p.y-p.s*IC/2-bh-(phone?22:16),c=Math.min(1620-k/2,Math.max(20+k/2,X));x.fillStyle='#000';x.beginPath();x.roundRect(c-k/2,y,k,bh,bh*.3);x.fill();x.beginPath();x.moveTo(X-f/3,y+bh-1);x.lineTo(X+f/3,y+bh-1);x.lineTo(X,y+bh+f/3);x.fill();x.fillStyle='#fff6e2';x.fillText(apps[i][0],c,y+bh*.7)};
-const words=strip(88,185,1450,215,x=>{const X=TX()-4;x.font=`400 100px ${F}`;big=Math.min(phone?178:168,100*(phone?1380:1060)/Math.max(...verbs.map(v=>x.measureText(v+'.').width)));const Y=TY()+big*.98;
- x.textAlign='left';x.font=`400 ${big}px ${F}`;const verb=line.split(' ')[0];x.fillStyle=SOFT;x.fillText(line.slice(verb.length),X+x.measureText(verb).width,Y);x.fillStyle=GOLD;x.fillText(verb,X,Y);if(caret){x.fillStyle=SOFT;x.beginPath();x.roundRect(X+12+x.measureText(line).width,TY()+big*.26,8,big*.84,4);x.fill()}if(phone&&hi>=0)tag(x,hi,dockNow()[hi])});
+const words=strip(88,185,1450,215,x=>{const X=TX()-4;x.font=`400 100px ${F}`;big=Math.min(phone?178:168,100*(phone?1380:1060)/Math.max(...verbs.map(v=>x.measureText('I '+v+'.').width)));const Y=TY()+big*.98;
+ x.textAlign='left';x.font=`400 ${big}px ${F}`;const verb=line.split(' ')[0],A=x.measureText('I ').width,B=A+x.measureText(verb).width;x.fillStyle=SOFT;x.fillText('I',X,Y);x.fillText(line.slice(verb.length),X+B,Y);x.fillStyle=GOLD;x.fillText(verb,X+A,Y);if(caret){x.fillStyle=SOFT;x.beginPath();x.roundRect(X+12+A+x.measureText(line).width,TY()+big*.26,8,big*.84,4);x.fill()}if(phone&&hi>=0)tag(x,hi,dockNow()[hi])});
 const bar=strip(20,400,1600,300,x=>{const dk=dockNow(),h=IC+(phone?48:30),a=dk[0],b=dk[dk.length-1],pd=phone?30:24,x0=a.x-a.s*IC/2-pd;x.fillStyle='#24262cf5';x.beginPath();x.roundRect(x0,DY-h/2,b.x+b.s*IC/2+pd-x0,h,IC*.4);x.fill();x.strokeStyle='#ffffff38';x.lineWidth=2;x.stroke();
  dk.forEach((p,i)=>{const s=p.s*IC/100;x.drawImage(pics[i],p.x-60*s,p.y-60*s,120*s,120*s)});if(!phone&&hi>=0)tag(x,hi,dk[hi])});
 let seen='';const scr={draw(only){const k=[phone,hi,new Date().getMinutes()]+'';if(k!==seen||!only){seen=k;gnd.draw();only=null}if(only!=='bar')words.t.draw();if(only!=='words')bar.t.draw()}};
@@ -161,9 +161,9 @@ const size=()=>{W=innerWidth;H=innerHeight;R.setSize(W,H,false);ink.size(W,H,W<=
 
 /* ---- opening things ---- */
 const toast=s=>{const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
-let touched=false;
+const opened=new Set();
 const view=makeViews({calm,onChange:k=>{foc=k;heat()}});
-const open=k=>{touched=true;if(k==='lamp')lampOn=!lampOn;else if(k==='iris')hue=(hue+1)%hues.length;else if(k==='keys'||k==='monitor')next();else if(k==='music')spkA.click();else view.open(k)};
+const open=k=>{opened.add(k);if(k==='lamp')lampOn=!lampOn;else if(k==='iris')hue=(hue+1)%hues.length;else if(k==='keys'||k==='monitor')next();else if(k==='music')spkA.click();else view.open(k)};
 addEventListener('keydown',e=>{if(view.shown||foc)return;if(e.ctrlKey||e.metaKey||e.altKey||e.key==='Tab'||e.key==='Escape'||(e.target.closest?.('a,button')&&(e.key==='Enter'||e.key===' ')))return;press(e.key);if(!e.repeat)next()});
 const ray=new T.Raycaster(),aim=e=>ptr.set(e.clientX/W*2-1,1-e.clientY/H*2),pick=e=>{aim(e);ray.setFromCamera(ptr,cam);let o=ray.intersectObjects(hit.filter(g=>g.visible),true)[0]?.object;while(o&&!o.userData.key)o=o.parent;return o?items[o.userData.key]:null};
 const c=R.domElement;addEventListener('pointermove',e=>{if(e.pointerType!=='touch')aim(e)});
@@ -173,7 +173,7 @@ c.onpointerdown=e=>{if(e.pointerType!=='touch')return;hov=pick(e);ptr.set(0,0);h
 c.onclick=e=>{const t=pick(e);if(e.pointerType==='touch')ptr.set(0,0);if(foc){if(t?.key!==foc)view.close();return}if(t)open(t.key)};
 const list=$('#list nav');['monitor','lamp','iris'].forEach(k=>{const b=document.createElement('button');b.textContent=items[k].label;b.dataset.k=k;list.append(b)});list.onclick=e=>{const k=e.target.dataset.k;if(k&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();open(k)}};
 /* taskbar: real links laid over the icons on the monitor */
-const spkA=$('#spk');spkA.addEventListener('click',()=>touched=true);spkA.onpointerenter=spkA.onpointerdown=spkA.onfocus=()=>{hov=items.music;heat()};spkA.onpointerleave=spkA.onblur=()=>{hov=null;heat()};
+const spkA=$('#spk');spkA.addEventListener('click',()=>opened.add('music'));spkA.onpointerenter=spkA.onpointerdown=spkA.onfocus=()=>{hov=items.music;heat()};spkA.onpointerleave=spkA.onblur=()=>{hov=null;heat()};
 const dock=$('#dock');
 apps.forEach(([n,u],i)=>{const a=document.createElement('a');a.setAttribute('aria-label',n);a.href=u;if(n==='Email')a.addEventListener('click',()=>navigator.clipboard?.writeText(D.email).then(()=>toast(D.email+' copied'),()=>toast(D.email)));else{a.target='_blank';a.rel='noopener'}
  a.draggable=false;a.onfocus=()=>{if(a.matches(':focus-visible'))kf=i};a.onblur=()=>kf=-1;a.addEventListener('click',()=>{if(!calm)ds[i].b=1});dock.append(a)});
@@ -201,8 +201,8 @@ let lit=-1;
 const wireTick=dt=>{layRibs();if(hi!==lit){lit=hi;if(hi>=0&&!sig[hi])fire(hi,1.4)}
  ribs.forEach((m,k)=>{const s=sig[k];m.visible=!!s;if(!s)return;s.t+=dt/s.d;const n=m.userData.n,L=10,h=Math.floor(s.t*(n+L)),a=Math.max(0,h-L),b=Math.min(n,h);m.visible=b>a;m.geometry.setDrawRange(a*6,(b-a)*6);if(s.t>=1){sig[k]=null;m.visible=false}})};
 
-/* on a phone nothing can be pointed at, so every few seconds the four things that open rise a little, one after the other, until the first tap */
-const TAP=['paper','cv','projects','music'],hint=(k,t)=>{const i=TAP.indexOf(k);if(!phone||touched||foc||i<0||t<2.5)return 0;const u=(t-2.5-i*.6)%8;return calm?.5:u>0&&u<1.4?+Math.sin(u/1.4*Math.PI).toFixed(2):0};
+/* on a phone nothing can be pointed at, so every few seconds the four things that open rise and glow, one after the other, each until it has been opened */
+const TAP={paper:0,cv:.3,projects:.9,music:1.5},hint=(k,t)=>{if(!phone||opened.has(k)||foc||!(k in TAP)||t<1.5)return 0;const u=(t-1.5-TAP[k])%5;return calm?.8:u>0&&u<2.2?+(Math.sin(u/2.2*Math.PI)**.7).toFixed(2):0};
 
 /* a frame is drawn only when something on it has changed */
 let prev='';const stamp=t=>[cam.matrixWorld.elements.map(v=>v.toFixed(4)),W,H,R.getPixelRatio(),lampI.toFixed(3),irI.toFixed(3),now.getHex(),led.visible,warmth,redraw.reduce((a,x)=>a+x.version,0),all.reduce((a,k)=>a+k.position.y,0).toFixed(3),Object.values(items).map(o=>(o.h||0).toFixed(3)),ribs.map(m=>m.visible?m.geometry.drawRange.start+m.geometry.drawRange.count:''),hov===items.music?t:0].join();
@@ -220,12 +220,12 @@ const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=(ms-t0)/1000,dt=Math
 
  all.forEach(k=>{k.t=Math.max(0,k.t-dt*7);k.position.y=.17-.06*Math.sin(Math.min(1,k.t)*Math.PI/2)});
  led.visible=Math.sin(t*9)+Math.sin(t*23)>-.3;const jam=hov===items.music,beat=jam&&!calm;spk.scale.setScalar(1+(beat?Math.abs(Math.sin(t*6.5))*.02:0));bars.forEach((b,n)=>{b.visible=jam;b.scale.y=calm?.5:.2+.8*Math.abs(Math.sin(t*(3+n%4)+n*1.3))});
- for(const k of ['paper','projects','cv','music','iris']){const o=items[k],nudge=hint(k,t),up=hov===o&&!foc?.14:nudge*.1;o.v+=((up-o.h)*90-o.v*9)*dt;o.h+=o.v*dt;o.i.position.y=Math.max(0,o.h);if(nudge!==o.n&&o!==was){o.n=nudge;hot(o.g,nudge*.9)}}
+ let halo=0;for(const k of ['paper','projects','cv','music','iris']){const o=items[k],nudge=hint(k,t),up=hov===o&&!foc?.14:nudge*.22;halo=Math.max(halo,nudge);o.v+=((up-o.h)*90-o.v*9)*dt;o.h+=o.v*dt;o.i.position.y=Math.max(0,o.h);if(nudge!==o.n&&o!==was){o.n=nudge;hot(o.g,nudge*.94)}}
  tp.copy(seat);tl.copy(look);
  if(foc==='projects'){const z=cam.aspect<.9?12.2:8.6/Math.min(1.4,cam.aspect);tp.set(.2,3.7,-2.6+z);tl.set(.2,2.85,-2.6)}else if(foc){items[foc].g.getWorldPosition(q);tl.lerp(q,.6);tp.lerp(q,.28)}else if(!calm&&!phone){tp.x+=ptr.x*.5;tp.y+=ptr.y*.2;tl.x+=ptr.x*.7;tl.y+=ptr.y*.25}
  const e=calm?1:1-Math.exp(-dt*3.4);P.lerp(tp,e);L.lerp(tl,e);cam.position.copy(P);cam.lookAt(L);cam.updateMatrixWorld();
  dockTick(dt);{const v=new T.Vector3();let a=1e9,b=1e9,c2=-1e9,d=-1e9;for(const x of [-1.2,1.2])for(const y of [.08,.88])for(const z of [-.45,.45]){items.music.g.localToWorld(v.set(x,y,z)).project(cam);const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;a=Math.min(a,X);b=Math.min(b,Y);c2=Math.max(c2,X);d=Math.max(d,Y)}spkA.style.cssText=`left:${a}px;top:${b}px;width:${c2-a}px;height:${d-b}px;visibility:${foc?'hidden':'visible'}`}
- const s=stamp(t);if(s!==prev){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;ink.render(cam,lampI,now,irI)}else drew=false};
+ const s=stamp(t);if(s!==prev){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;ink.render(cam,lampI,now,irI,halo)}else drew=false};
 requestAnimationFrame(tick);
 const fonts=['600 40px "Geist Variable"','400 40px Gambarino','900 40px "Playfair Display Variable"','700 40px UnifrakturCook','400 20px "Old Standard TT"'].map(f=>document.fonts.load(f));
 Promise.race([Promise.allSettled(fonts),new Promise(r=>setTimeout(r,2500))]).then(()=>{redraw.forEach(x=>x.draw());scr.draw();$('#c').classList.add('on');if(calm){ready=true;lampI=1}else setTimeout(()=>ready=true,350);setTimeout(view.warm,1500)});Promise.allSettled(fonts).then(()=>redraw.forEach(x=>x.draw()));
