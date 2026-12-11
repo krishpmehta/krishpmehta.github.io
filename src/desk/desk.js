@@ -97,6 +97,14 @@ mesh(bend(new T.BoxGeometry(8.48,3.74,.16,60,1,1)),M('#26262b',.45),0,0,-.1,tilt
 mesh(rb(.42,2.5,.16,.06),satin,0,1.3,-.55,mon);mesh(slab(2.5,.07,1.5,.12),satin,0,.04,-.35,mon);
 const monL=new T.PointLight('#ffb08c',3,8,1.6);monL.position.set(.2,2.2,-1);S.add(monL);
 
+/* a sticky note hanging from the monitor's lower edge */
+const note=mesh(new T.PlaneGeometry(.86,.86,24,24),new T.MeshBasicMaterial({map:tex(512,512,x=>{x.fillStyle='#f0da92';x.fillRect(0,0,512,512);x.fillStyle='#e6cb79';x.fillRect(0,0,512,64);
+ x.fillStyle='#c4a653';x.strokeStyle='#2b2118';x.lineWidth=6;x.lineJoin='round';x.beginPath();x.moveTo(512,400);x.lineTo(410,410);x.lineTo(400,512);x.fill();x.stroke();
+ x.fillStyle='#22304f';x.textAlign='center';x.translate(256,256);x.rotate(-.03);x.strokeStyle='#22304f';x.lineWidth=2.5;[['© '+new Date().getFullYear(),112,-6],['Krish Mehta',80,98]].forEach(([s,n,y])=>{x.font=`400 ${n}px Kalam,cursive`;x.fillText(s,0,y,440);x.strokeText(s,0,y,440)});x.setTransform(1,0,0,1,0,0)})}),0,0,0,tilt);
+/* the lower right corner is folded over, the lower edge curls up */
+{const p=note.geometry.attributes.position,q=note.geometry.attributes.uv;for(let i=0;i<p.count;i++){let u=q.getX(i),v=1-q.getY(i);const d=Math.max(0,u+v-912/512)/2;u-=d;v-=d;q.setXY(i,u,1-v);p.setXYZ(i,(u-.5)*.86,(.5-v)*.86,v*v*.1)}note.geometry.computeVertexNormals();note.castShadow=false}
+const stick=tall=>{const X=tall?165:130,Y=tall?782:770;onScr(X,Y,note.position);note.position.z+=.05;note.rotation.set(0,-(X/1640-.5)*8.3/12,.03,'YXZ');note.scale.setScalar(tall?1.12:1)};
+
 /* ---- red lamp: one white pool on the desk ---- */
 const lamp=item('lamp','Lamp on or off',0,0),head=new T.Group();head.position.set(-2.2,5,-1.9);head.rotation.set(.35,0,.35);lamp.add(head);
 const shade=mesh(new T.LatheGeometry([[0,.43],[.1,.42],[.17,.36],[.2,.1],[.42,-.22],[.45,-.26]].map(a=>new T.Vector2(...a)),40),M('#b02a2a',.4,{side:2}),0,0,0,head);
@@ -162,7 +170,7 @@ let hov=null,W,H,first=true;
 const size=()=>{W=innerWidth;H=innerHeight;R.setSize(W,H,false);ink.size(W,H,W<=760);cam.aspect=W/H;const tall=cam.aspect<.9;if(phone!==(W<=760)){phone=W<=760;[IC,PITCH,DY]=phone?[158,206,572]:[84,118,622];scr.draw()}
  cam.fov=T.MathUtils.clamp(T.MathUtils.radToDeg(2*Math.atan((tall?.42:.82)/cam.aspect)),52,tall?84:72);cam.updateProjectionMatrix();
  seat.set(0,tall?8:6.5,tall?9.4:7.3);look.set(0,tall?.1:1.2,tall?1.05:-.85);kb.position.x=tall?-.55:-.35;kb.position.z=tall?1.35:1.05;board.scale.z=tall?1.7:1;board.position.z=tall?2.94:0;
- items.paper.g.position.set(tall?-.92:-4.12,0,tall?5.35:1.45);items.paper.g.scale.setScalar(tall?.96:.94);items.paper.g.rotation.y=tall?.1:.2;items.cv.g.position.set(tall?1.82:2.45,0,tall?5.4:1.45);items.cv.g.scale.setScalar(tall?1.2:1);items.projects.g.position.set(tall?2.9:3.5,0,tall?-.4:-.75);pad.position.set(tall?2.2:4.65,0,tall?1.55:1.5);pad.children[0].visible=!tall;outside.place(tall,8-16*Math.tan(.757-T.MathUtils.degToRad(cam.fov)/2));
+ items.paper.g.position.set(tall?-.92:-4.12,0,tall?5.35:1.45);items.paper.g.scale.setScalar(tall?.96:.94);items.paper.g.rotation.y=tall?.1:.2;items.cv.g.position.set(tall?1.82:2.45,0,tall?5.4:1.45);items.cv.g.scale.setScalar(tall?1.2:1);items.projects.g.position.set(tall?2.9:3.5,0,tall?-.4:-.75);pad.position.set(tall?2.2:4.65,0,tall?1.55:1.5);pad.children[0].visible=!tall;stick(phone);outside.place(tall,8-16*Math.tan(.757-T.MathUtils.degToRad(cam.fov)/2));
  if(first){first=false;P.copy(seat).add(q.set(0,.5,1));L.copy(look)}};addEventListener('resize',size);size();
 
 /* ---- opening things ---- */
@@ -219,7 +227,7 @@ let slow=[],cuts=0;const pace=dt=>{if(cuts>2||document.hidden)return;slow.push(d
 const glowC=new T.Color();let ready=false,last=0,lampI=0,t0=null,blink=0,irI=0,drew=false;const black=new T.Color('#000'),base=new T.Color('#a89c90'),now=new T.Color('#ff7a2e');
 const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=(ms-t0)/1000,dt=Math.min(.1,(ms-last)/1000);last=ms;
  lampI+=((lampOn&&ready?1:0)-lampI)*(1-Math.exp(-dt*9));const on=hues[hue];irI+=((on?1:0)-irI)*(1-Math.exp(-dt*6));if(on)now.lerp(black.set(on),1-Math.exp(-dt*6));
- spot.intensity=150*lampI;bulb.material.color.set(lampI>.5?'#fff6e0':'#5b5048');fill.intensity=.15+.55*lampI;hemi.intensity=.3+.12*lampI+(foc==='monitor'?.15:.45)*irI;hemi.color.copy(base).lerp(now,irI*.75);
+ spot.intensity=150*lampI;note.material.color.setScalar(.22+.74*lampI);bulb.material.color.set(lampI>.5?'#fff6e0':'#5b5048');fill.intensity=.15+.55*lampI;hemi.intensity=.3+.12*lampI+(foc==='monitor'?.15:.45)*irI;hemi.color.copy(base).lerp(now,irI*.75);
  irL.color.copy(now);irL.intensity=46*irI;face.emissive.copy(now).multiplyScalar(irI*1.1);core.emissive.copy(now).multiplyScalar(irI*1.8);
  monL.color.lerp(glowC.set(GOLD),.05);monL.intensity+=(3-monL.intensity)*.08;
  if(!calm){if(!foc)type(dt);wireTick(dt);const b=Math.floor(t*1.8)%2;if(b!==blink){blink=b;caret=b;if(wait>.1&&!foc)scr.draw('words')}}
@@ -233,5 +241,5 @@ const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=(ms-t0)/1000,dt=Math
  dockTick(dt);{const v=new T.Vector3();let a=1e9,b=1e9,c2=-1e9,d=-1e9;for(const x of [-1.2,1.2])for(const y of [.08,.88])for(const z of [-.45,.45]){items.music.g.localToWorld(v.set(x,y,z)).project(cam);const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;a=Math.min(a,X);b=Math.min(b,Y);c2=Math.max(c2,X);d=Math.max(d,Y)}spkA.style.cssText=`left:${a}px;top:${b}px;width:${c2-a}px;height:${d-b}px;visibility:${foc?'hidden':'visible'}`}
  const s=stamp(t);if(s!==prev){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;ink.render(cam,lampI,now,irI,halo,outside)}else drew=false};
 requestAnimationFrame(tick);
-const fonts=['600 40px "Geist Variable"','400 40px Gambarino','900 40px "Playfair Display Variable"','700 40px UnifrakturCook','400 20px "Old Standard TT"'].map(f=>document.fonts.load(f));
+const fonts=['600 40px "Geist Variable"','400 40px Gambarino','900 40px "Playfair Display Variable"','700 40px UnifrakturCook','400 20px "Old Standard TT"','400 40px "Kalam"'].map(f=>document.fonts.load(f));
 Promise.race([Promise.allSettled(fonts),new Promise(r=>setTimeout(r,2500))]).then(()=>{redraw.forEach(x=>x.draw());scr.draw();$('#c').classList.add('on');if(calm){ready=true;lampI=1}else setTimeout(()=>ready=true,350);setTimeout(view.warm,1500)});Promise.allSettled(fonts).then(()=>redraw.forEach(x=>x.draw()));
