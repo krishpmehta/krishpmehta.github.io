@@ -8,7 +8,7 @@ const KIND = {
 const kindOf = path => Object.keys(KIND).find(k => path.startsWith(KIND[k].at)) ?? null;
 const pages = new Map();
 const get = url => {
-  if (!pages.has(url)) pages.set(url, fetch(url).then(r => { if (!r.ok) throw r.status; return r.text(); }).then(t => new DOMParser().parseFromString(t, 'text/html')));
+  if (!pages.has(url)) pages.set(url, fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw r.status; return r.text(); }).then(t => new DOMParser().parseFromString(t, 'text/html')));
   return pages.get(url);
 };
 /* onChange(kind | null): the camera leans in, or sits back */
