@@ -4,7 +4,7 @@ export const slab=(w,h,d,r)=>{const s=new T.Shape(),a=w/2,b=d/2;s.moveTo(-a+r,-b
 export const makePen=(R,S,spot,fill)=>{
  const white1=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1);white1.needsUpdate=true;const black=new T.Color(0);let id=1;const list=[];
  S.traverse(m=>{if(m.isLight)m.visible=m===spot||m===fill;if(!m.isMesh)return;const o=m.material;m.userData.col=o;list.push(m);
-  m.userData.pen=new T.ShaderMaterial({glslVersion:T.GLSL3,side:2,uniforms:{id:{value:m.userData.id??id++},col:{value:o.color},emi:{value:o.emissive||black},map:{value:o.map||white1},cut:{value:o.transparent&&o.map?.5:-1},flat_:{value:o.isMeshBasicMaterial?2:0},hot:{value:0}},
+  m.userData.pen??=new T.ShaderMaterial({glslVersion:T.GLSL3,side:2,uniforms:{id:{value:m.userData.id??id++},col:{value:o.color},emi:{value:o.emissive||black},map:{value:o.map||white1},cut:{value:o.transparent&&o.map?.5:-1},flat_:{value:o.isMeshBasicMaterial?2:0},hot:{value:0}},
   vertexShader:'out vec3 nn;out float z;out vec2 u;void main(){vec4 p=modelViewMatrix*vec4(position,1.);nn=normalMatrix*normal;z=-p.z;u=uv;gl_Position=projectionMatrix*p;}',
   fragmentShader:'layout(location=0) out vec4 a;layout(location=1) out vec4 b;layout(location=2) out vec4 k;uniform float id,cut,flat_,hot;uniform vec3 col,emi;uniform sampler2D map;in vec3 nn;in float z;in vec2 u;void main(){vec4 m=texture(map,u);if(m.a<cut)discard;vec3 q=normalize(nn);if(!gl_FrontFacing)q=-q;float f=max(flat_,2.*step(.02,dot(emi,vec3(1.))));a=vec4(q,1./z);b=vec4(0.,0.,id,f+hot);k=vec4(m.rgb*col+emi,1.);}'})});
  spot.decay=0;spot.penumbra=.12;spot.shadow.camera.near=.5;spot.shadow.bias=-.0006;spot.shadow.normalBias=.03;fill.position.set(2,5,4);S.add(new T.AmbientLight('#fff',.75));S.background=S.fog=null;
@@ -31,7 +31,7 @@ export const makePen=(R,S,spot,fill)=>{
  return {
   size(W,H,small){const k=R.getPixelRatio();G.setSize(W*k,H*k);LT.setSize(W*k/2,H*k/2);un.px.value.set(1/(W*k),1/(H*k));un.w.value=k*(small?.65:.8)},
   hot(g,on){g?.traverse(m=>{if(m.isMesh)m.userData.pen.uniforms.hot.value=on})},
-  render(cam,lamp,glow,gi,halo=0){un.halo.value=halo;un.lamp.value=lamp;const d=1-lamp,f=(a,b,c)=>a*lamp+b*d+c*gi*(.28+.3*d);un.shade.value.set(f(.47,.115,glow.r),f(.375,.1,glow.g),f(.32,.12,glow.b));spot.intensity=4.2;fill.intensity=1.1;
+  render(cam,lamp,glow,gi,halo=0,sky={day:0,dusk:0}){un.halo.value=halo;un.lamp.value=lamp;const d=1-lamp,f=(a,b,c,e,g)=>a*lamp+b*d+c*gi*(.28+.3*d)+(e*sky.day+g*sky.dusk)*(.06+.24*d);un.shade.value.set(f(.47,.115,glow.r,.8,.75),f(.375,.1,glow.g,.95,.4),f(.32,.12,glow.b,1.1,.3));spot.intensity=4.2;fill.intensity=1.1;
    S.overrideMaterial=white;R.setRenderTarget(LT);R.setClearColor('#000',0);R.render(S,cam);S.overrideMaterial=null;
    list.forEach(m=>m.material=m.userData.pen);R.shadowMap.autoUpdate=false;R.setRenderTarget(G);R.render(S,cam);R.shadowMap.autoUpdate=true;list.forEach(m=>m.material=m.userData.col);
    R.setRenderTarget(null);R.render(Q,qc)}}

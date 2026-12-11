@@ -2,7 +2,6 @@
 title: Take the leap of faith
 summary: You have nothing to lose when applying, and everything to gain.
 date: 2026-12-11
-lead: true
 sample: true
 ---
 

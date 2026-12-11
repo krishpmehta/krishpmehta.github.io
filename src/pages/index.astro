@@ -2,12 +2,11 @@
 import Base from '../layouts/Base.astro';
 import '../styles/paper.css';
 import '../styles/desk.css';
-import { pieces, settings } from '../content';
+import { settings } from '../content';
 const s = await settings();
-const all = await pieces();
 const names = { linkedin: 'LinkedIn', github: 'GitHub', spotify: 'Spotify', letterboxd: 'Letterboxd', instagram: 'Instagram' };
 const links = Object.entries(names).filter(([k]) => s.links[k]).map(([k, n]) => [n, s.links[k]]);
-const data = { sentences: s.sentences, email: s.email, links, lead: all[0].data.title, more: all.slice(1, 3).map(p => p.data.title) };
+const data = { sentences: s.sentences, email: s.email, links };
 ---
 <Base>
   <link slot="head" rel="preload" href="/fonts/gambarino.woff2" as="font" type="font/woff2" crossorigin>

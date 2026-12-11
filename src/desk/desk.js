@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {makeViews} from './views.js';
+import {makeWindow} from './window.js';
 import {makePen,slab} from './pen.js';
 import {levelBox,mxMaster} from './things.js';
 // The desk: the scene, the monitor, clicks and the loop. Words come from src/content/ through the page.
@@ -25,10 +26,7 @@ const item=(key,label,x,z,ry=0,ly=.9)=>{const g=new T.Group(),i=new T.Group();g.
 
 /* ---- room: window in the left wall, dark room behind the monitor ---- */
 const board=mesh(slab(16.6,.36,8.4,.15),M('#ece5d6',.55),0,-.18,0);
-const pane=new T.Group();pane.position.set(-9.3,3.4,-5.4);pane.rotation.y=Math.PI/2;S.add(pane);
-mesh(new T.PlaneGeometry(7,7.4),new T.MeshBasicMaterial({map:tex(512,540,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#17224a');g.addColorStop(.7,'#33406b');g.addColorStop(1,'#27304f');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#e9ecff';for(let i=0;i<26;i++){x.globalAlpha=.25+(i*37%10)/16;const s=i%6?2.2:3.4;x.beginPath();x.arc(i*97%w,i*61%250+8,s/2,0,7);x.fill()}x.globalAlpha=1;x.fillStyle='#f3ead0';x.beginPath();x.arc(392,92,26,0,7);x.fill();x.fillStyle='#1b2650';x.beginPath();x.arc(381,86,23,0,7);x.fill();
- x.fillStyle='#1a2140';x.fillRect(0,300,w,h);x.fillStyle='#f0b95c';x.fillRect(318,372,62,82);x.strokeStyle='#0d1020';x.lineWidth=12;x.beginPath();x.moveTo(0,300);x.lineTo(w,300);x.moveTo(0,490);x.lineTo(w,490);x.moveTo(40,490);x.lineTo(160,306);x.moveTo(160,300);x.lineTo(160,h);x.moveTo(280,300);x.lineTo(280,h);x.moveTo(418,300);x.lineTo(418,h);x.moveTo(500,490);x.lineTo(418,306);x.stroke();x.lineWidth=7;x.strokeRect(318,372,62,82);x.beginPath();x.moveTo(349,372);x.lineTo(349,454);x.moveTo(318,413);x.lineTo(380,413);x.stroke()})}),0,0,.02,pane);
-[[-3.5,0,.3,7.7],[3.5,0,.3,7.7],[0,0,.2,7.4],[0,3.7,7.3,.3],[0,-3.7,7.3,.3]].forEach(a=>mesh(rb(a[2],a[3],.28),'#6b4d3c',a[0],a[1],.1,pane).userData.id=900);
+const outside=makeWindow({S,M,mesh,rb,tex});
 
 /* ---- taskbar icons ---- */
 const gh=new Path2D('M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z');
@@ -139,8 +137,15 @@ mesh(rb(.9,.05,.06),M('#e8c15a'),-.16,.255,-.37,pi);
 const led=mesh(new T.SphereGeometry(.035,10,8),new T.MeshBasicMaterial({color:'#5cff8a',toneMapped:false}),-.62,.17,.4,pi);
 mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[3.3,.1,-1.1],[3,.04,-1.7],[2.2,.04,-2.1],[1.2,.04,-2.9],[.6,.5,-3.2]].map(a=>new T.Vector3(...a))),50,.035,8),M('#3c3a40',.6));
 const np=item('paper','Writing',-4.5,1.45,.2,.5);
-const pt=tex(1100,840,(x,w,h)=>{x.fillStyle='#f1ede2';x.fillRect(0,0,w,h);x.fillStyle='#191714';x.textAlign='center';x.font='700 128px UnifrakturCook,serif';x.fillText('The Dispatch',w/2,122);x.fillRect(40,146,w-80,2);x.font='24px "Old Standard TT",serif';x.fillText('Karlsruhe',100,174);x.fillText(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),w/2,174);x.fillText('Late edition',w-110,174);x.fillRect(40,186,w-80,5);x.fillRect(40,195,w-80,2);
- x.textAlign='left';let hs=96,hl;const wrap=w=>{const o=[''];D.lead.split(' ').forEach(s=>{const l=o[o.length-1];if(l&&x.measureText(l+' '+s).width>w)o.push(s);else o[o.length-1]=l?l+' '+s:s});return o};do{hs-=4;x.font=`900 ${hs}px "Playfair Display Variable",serif`;hl=wrap(700)}while(hl.length>2&&hs>48);for(let w=700;w>200&&wrap(w).length===hl.length;w-=10)hl=wrap(w);hl.slice(0,3).forEach((s,k)=>x.fillText(s,44,216+hs+k*hs*1.04));const by=216+hl.length*hs*1.04+60;x.font='700 30px "Playfair Display Variable",serif';['In brief','More writing','The writer'].forEach((s,k)=>{x.fillText(s,812,262+k*196);x.fillStyle='#8b867a';for(let n=0;n<5;n++)x.fillRect(812,284+k*196+n*22,[235,210,240,225,150][n],6);x.fillStyle='#191714'});x.fillRect(786,226,2,574);x.fillStyle='#8b867a';for(let c=0;c<2;c++)for(let n=0;by+n*22<800;n++)x.fillRect(44+c*370,by+n*22,[335,322,340,310][(n+c)%4],6)});
+/* the newspaper's front: a headline, two columns of print and an engraving of a pen at work */
+const pt=tex(1100,840,(x,w,h)=>{const K='#191714',G='#8b867a',PF='"Playfair Display Variable",serif',fit=(s,f,max,px)=>{x.font=f(px);const k=x.measureText(s).width;x.font=f(px*Math.min(1,max/k))};
+ x.fillStyle='#f1ede2';x.fillRect(0,0,w,h);x.fillStyle=K;x.textAlign='center';x.font='700 128px UnifrakturCook,serif';x.fillText('The Dispatch',w/2,122);x.fillRect(40,146,w-80,2);x.font='24px "Old Standard TT",serif';x.fillText(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),w/2,174);x.textAlign='left';x.fillText('Karlsruhe',44,174);x.textAlign='right';x.fillText('Late edition',w-44,174);x.fillRect(40,186,w-80,5);x.fillRect(40,195,w-80,2);
+ x.textAlign='center';x.font=`italic 500 62px ${PF}`;x.fillText('Some of my',w/2,268);fit('Thoughts & Writings',p=>`900 ${p}px ${PF}`,w-90,130);x.fillText('Thoughts & Writings',w/2,378);x.fillRect(40,418,w-80,2);
+ x.fillStyle=G;[44,754].forEach((X,c)=>{for(let n=0;n<16;n++)x.fillRect(X,446+n*23,[302,290,302,280][(n+c)%4]*(n===15?.55:1),7)});
+ x.strokeStyle=K;x.lineWidth=3;x.strokeRect(378,444,344,292);x.save();x.beginPath();x.rect(380,446,340,288);x.clip();x.lineWidth=1.6;x.strokeStyle='#19171455';for(let y=452;y<660;y+=8){x.beginPath();x.moveTo(380,y);x.lineTo(720,y);x.stroke()}x.fillStyle='#f1ede2';x.fillRect(380,660,340,80);x.fillStyle=K;x.fillRect(380,658,340,3);
+ x.lineCap='round';x.lineWidth=5;x.strokeStyle=K;x.beginPath();x.moveTo(404,704);x.bezierCurveTo(424,672,440,676,434,700);x.bezierCurveTo(430,722,456,712,466,690);x.bezierCurveTo(476,672,490,684,480,704);x.bezierCurveTo(476,716,500,710,512,698);x.stroke();
+ x.translate(512,698);x.rotate(.62);const part=(d,f)=>{const p=new Path2D(d);x.fillStyle=f;x.fill(p);x.lineWidth=4;x.stroke(p)};part('M0 0C-8-34-30-62-27-96L27-96C30-62 8-34 0 0Z','#f1ede2');x.beginPath();x.moveTo(0,-4);x.lineTo(0,-62);x.stroke();x.beginPath();x.arc(0,-66,6,0,7);x.fillStyle=K;x.fill();part('M-27-96L-33-150L33-150L27-96Z','#2b2823');part('M-33-150L-36-420L36-420L33-150Z','#3a352d');x.fillStyle='#b9b09c';x.fillRect(-34,-160,68,14);x.fillStyle='#f1ede244';x.fillRect(-22,-420,9,256);x.restore();
+ x.fillStyle=K;x.textAlign='center';x.font='italic 26px "Old Standard TT",serif';x.fillText('Written at this desk',550,776)});
 [2,1,0].forEach(n=>{const g=new T.PlaneGeometry(3.5,2.67,36,28);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)/1.75,z=p.getZ(i)/1.33;p.setY(i,.02+(2-n)*.025+Math.max(0,x*.75+z*.75-.55)**2*(.3-n*.09)+Math.max(0,-x*.8-z*.6-.65)**2*.2+.035*Math.exp(-(((z-.02)*6)**2)))}g.computeVertexNormals();mesh(g,M(n?'#ddd6c4':'#fff',.95,{map:n?null:pt,side:2}),n*.04,0,n*.03,np).rotation.y=-n*.025});
 /* the résumé: one sheet, drawn small */
 const cvi=item('cv','Résumé',2.45,1.45,-.06,.4);
@@ -156,7 +161,7 @@ let hov=null,W,H,first=true;
 const size=()=>{W=innerWidth;H=innerHeight;R.setSize(W,H,false);ink.size(W,H,W<=760);cam.aspect=W/H;const tall=cam.aspect<.9;if(phone!==(W<=760)){phone=W<=760;[IC,PITCH,DY]=phone?[180,244,566]:[84,118,622];scr.draw()}
  cam.fov=T.MathUtils.clamp(T.MathUtils.radToDeg(2*Math.atan((tall?.42:.82)/cam.aspect)),52,tall?84:72);cam.updateProjectionMatrix();
  seat.set(0,tall?8:6.5,tall?9.4:7.3);look.set(0,tall?.1:1.2,tall?1.05:-.85);kb.position.x=tall?-.55:-.35;kb.position.z=tall?1.35:1.05;board.scale.z=tall?1.7:1;board.position.z=tall?2.94:0;
- items.paper.g.position.set(tall?-.92:-4.12,0,tall?5.35:1.45);items.paper.g.scale.setScalar(tall?.96:.94);items.paper.g.rotation.y=tall?.1:.2;items.cv.g.position.set(tall?1.82:2.45,0,tall?5.4:1.45);items.cv.g.scale.setScalar(tall?1.2:1);items.projects.g.position.set(tall?2.9:3.5,0,tall?-.4:-.75);pad.position.set(tall?2.2:4.65,0,tall?1.55:1.5);pad.children[0].visible=!tall;
+ items.paper.g.position.set(tall?-.92:-4.12,0,tall?5.35:1.45);items.paper.g.scale.setScalar(tall?.96:.94);items.paper.g.rotation.y=tall?.1:.2;items.cv.g.position.set(tall?1.82:2.45,0,tall?5.4:1.45);items.cv.g.scale.setScalar(tall?1.2:1);items.projects.g.position.set(tall?2.9:3.5,0,tall?-.4:-.75);pad.position.set(tall?2.2:4.65,0,tall?1.55:1.5);pad.children[0].visible=!tall;outside.pane.visible=!tall;
  if(first){first=false;P.copy(seat).add(q.set(0,.5,1));L.copy(look)}};addEventListener('resize',size);size();
 
 /* ---- opening things ---- */
@@ -205,7 +210,7 @@ const wireTick=dt=>{layRibs();if(hi!==lit){lit=hi;if(hi>=0&&!sig[hi])fire(hi,1.4
 const TAP={paper:0,cv:.3,projects:.9,music:1.5},hint=(k,t)=>{if(!phone||opened.has(k)||foc||!(k in TAP)||t<1.5)return 0;const u=(t-1.5-TAP[k])%5;return calm?.8:u>0&&u<2.2?+(Math.sin(u/2.2*Math.PI)**.7).toFixed(2):0};
 
 /* a frame is drawn only when something on it has changed */
-let prev='';const stamp=t=>[cam.matrixWorld.elements.map(v=>v.toFixed(4)),W,H,R.getPixelRatio(),lampI.toFixed(3),irI.toFixed(3),now.getHex(),led.visible,warmth,redraw.reduce((a,x)=>a+x.version,0),all.reduce((a,k)=>a+k.position.y,0).toFixed(3),Object.values(items).map(o=>(o.h||0).toFixed(3)),ribs.map(m=>m.visible?m.geometry.drawRange.start+m.geometry.drawRange.count:''),hov===items.music?t:0].join();
+let prev='';const stamp=t=>[cam.matrixWorld.elements.map(v=>v.toFixed(4)),W,H,R.getPixelRatio(),lampI.toFixed(3),irI.toFixed(3),now.getHex(),led.visible,warmth,redraw.reduce((a,x)=>a+x.version,0),all.reduce((a,k)=>a+k.position.y,0).toFixed(3),Object.values(items).map(o=>(o.h||0).toFixed(3)),ribs.map(m=>m.visible?m.geometry.drawRange.start+m.geometry.drawRange.count:''),hov===items.music?t:0,calm||!outside.pane.visible?0:Math.floor(t*12)].join();
 /* a slow machine gets fewer pixels */
 let slow=[],cuts=0;const pace=dt=>{if(cuts>2||document.hidden)return;slow.push(dt);if(slow.length<40)return;const m=slow.sort((a,b)=>a-b)[20];slow=[];if(m>.024){cuts++;R.setPixelRatio(Math.max(1,R.getPixelRatio()*.8));size()}else cuts=9};
 
@@ -223,9 +228,9 @@ const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=(ms-t0)/1000,dt=Math
  let halo=0;for(const k of ['paper','projects','cv','music','iris']){const o=items[k],nudge=hint(k,t),up=hov===o&&!foc?.14:nudge*.22;halo=Math.max(halo,nudge);o.v+=((up-o.h)*90-o.v*9)*dt;o.h+=o.v*dt;o.i.position.y=Math.max(0,o.h);if(nudge!==o.n&&o!==was){o.n=nudge;hot(o.g,nudge*.94)}}
  tp.copy(seat);tl.copy(look);
  if(foc==='projects'){const z=cam.aspect<.9?12.2:8.6/Math.min(1.4,cam.aspect);tp.set(.2,3.7,-2.6+z);tl.set(.2,2.85,-2.6)}else if(foc){items[foc].g.getWorldPosition(q);tl.lerp(q,.6);tp.lerp(q,.28)}else if(!calm&&!phone){tp.x+=ptr.x*.5;tp.y+=ptr.y*.2;tl.x+=ptr.x*.7;tl.y+=ptr.y*.25}
- const e=calm?1:1-Math.exp(-dt*3.4);P.lerp(tp,e);L.lerp(tl,e);cam.position.copy(P);cam.lookAt(L);cam.updateMatrixWorld();
+ const e=calm?1:1-Math.exp(-dt*3.4);P.lerp(tp,e);L.lerp(tl,e);cam.position.copy(P);cam.lookAt(L);cam.updateMatrixWorld();outside.set(t,calm,lampI,cam,seat);
  dockTick(dt);{const v=new T.Vector3();let a=1e9,b=1e9,c2=-1e9,d=-1e9;for(const x of [-1.2,1.2])for(const y of [.08,.88])for(const z of [-.45,.45]){items.music.g.localToWorld(v.set(x,y,z)).project(cam);const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;a=Math.min(a,X);b=Math.min(b,Y);c2=Math.max(c2,X);d=Math.max(d,Y)}spkA.style.cssText=`left:${a}px;top:${b}px;width:${c2-a}px;height:${d-b}px;visibility:${foc?'hidden':'visible'}`}
- const s=stamp(t);if(s!==prev){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;ink.render(cam,lampI,now,irI,halo)}else drew=false};
+ const s=stamp(t);if(s!==prev){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;ink.render(cam,lampI,now,irI,halo,outside)}else drew=false};
 requestAnimationFrame(tick);
 const fonts=['600 40px "Geist Variable"','400 40px Gambarino','900 40px "Playfair Display Variable"','700 40px UnifrakturCook','400 20px "Old Standard TT"'].map(f=>document.fonts.load(f));
 Promise.race([Promise.allSettled(fonts),new Promise(r=>setTimeout(r,2500))]).then(()=>{redraw.forEach(x=>x.draw());scr.draw();$('#c').classList.add('on');if(calm){ready=true;lampI=1}else setTimeout(()=>ready=true,350);setTimeout(view.warm,1500)});Promise.allSettled(fonts).then(()=>redraw.forEach(x=>x.draw()));

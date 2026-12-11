@@ -2,7 +2,6 @@
 title: The headline
 summary: One sentence under it.
 date: 2026-12-31
-lead: false
 draft: true
 ---
 

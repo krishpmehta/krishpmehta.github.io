@@ -6,8 +6,4 @@ import '../styles/paper.css';
 <Base {...Astro.props}>
   <a class="desk" href="/">Back to the desk</a>
   <main class="np"><slot /></main>
-  <script>
-    import { today } from '../desk/today.js';
-    today(document);
-  </script>
 </Base>

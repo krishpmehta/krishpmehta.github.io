@@ -1,5 +1,4 @@
 // Lays a page over the desk and keeps the address right, so every view can be shared and the back button puts it down.
-import { today } from './today.js';
 const KIND = {
   paper: { at: '/dispatch/', from: 'translate(-14vw,16vh) rotate(-5deg) scale(.42)' },
   cv: { at: '/resume/', title: 'Résumé', link: ['Open the PDF', '/resume/Krish-Mehta-Resume.pdf'], from: 'translate(10vw,18vh) rotate(4deg) scale(.4)' },
@@ -24,8 +23,8 @@ export const makeViews = ({ calm, onChange }) => {
       if (mine !== turn) return;
       d.dataset.k = k; d.setAttribute('aria-label', v.title ?? 'The Dispatch'); box.className = 'in'; title.textContent = v.title ?? ''; link.textContent = v.link?.[0] ?? ''; if (v.link) link.href = v.link[1]; else link.removeAttribute('href');
       shut.textContent = k === 'paper' ? 'Put it down' : 'Close';
-      if (doc) { box.replaceChildren(document.importNode(doc.querySelector('main'), true)); today(box); document.title = doc.title; }
-      else { box.innerHTML = `<iframe title="Krish's projects" src="${v.link[1]}"></iframe>`; document.title = 'Projects – ' + home; }
+      if (doc) { box.replaceChildren(document.importNode(doc.querySelector('main'), true)); document.title = doc.title; }
+      else { box.innerHTML = `<iframe title="Krish's projects" src="${v.link[1]}"></iframe>`; const f = box.firstChild; f.onload = () => { try { const s = f.contentDocument.createElement('style'); s.textContent = 'html{scrollbar-width:thin;scrollbar-color:#4a4a4e #0000}'; f.contentDocument.head.append(s); } catch {} }; document.title = 'Projects – ' + home; }
       if (!d.open) { d.showModal(); if (!calm) d.animate([{ transform: v.from, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
       box.scrollTop = 0; box.tabIndex = -1; box.focus({ preventScroll: true });
     } catch { location.href = url; }

@@ -11,7 +11,6 @@ export const collections = {
       title: z.string(),
       summary: z.string(),                  // one sentence under the headline
       date: z.coerce.date(),
-      lead: z.boolean().default(false),     // the big one on the front page; otherwise the newest
       draft: z.boolean().default(false),    // true: not published
       sample: z.boolean().default(false),   // true: filler text, hidden from search engines
     }),
@@ -21,7 +20,6 @@ export const collections = {
     loader: glob({ pattern: '[^_]*.md', base: './src/content/pages' }),
     schema: z.object({ title: z.string(), summary: z.string() }),
   }),
-  brief: defineCollection({ loader: glob({ pattern: 'in-brief.md', base: './src/content' }) }),
   settings: defineCollection({
     loader: glob({ pattern: 'settings.yaml', base: './src/content' }),
     schema: z.object({

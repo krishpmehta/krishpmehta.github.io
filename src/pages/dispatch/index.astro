@@ -1,29 +1,13 @@
 ---
-import { getEntry, render } from 'astro:content';
 import Paper from '../../layouts/Paper.astro';
 import Masthead from '../../components/Masthead.astro';
-import { pieces, settings } from '../../content';
-const [lead, ...rest] = await pieces();
+import { pieces, settings, day } from '../../content';
+const all = await pieces();
 const s = await settings();
-const { Content: Lead } = await render(lead);
-const brief = await getEntry('brief', 'in-brief');
-const { Content: Brief } = await render(brief!);
-const at = (id: string) => `/dispatch/${id}/`;
 ---
-<Paper title="The Dispatch" description={`Writing and thoughts by ${s.name}.`}>
+<Paper title="The Dispatch" description={`Some thoughts and writings by ${s.name}.`}>
   <Masthead />
-  <div class="front">
-    <article>
-      <h2 class="head"><a href={at(lead.id)}>{lead.data.title}</a></h2>
-      <p class="deck">{lead.data.summary}</p>
-      <div class="prose cols"><Lead /></div>
-      <a class="more" href={at(lead.id)}>Read the whole piece</a>
-    </article>
-    <aside>
-      <section><h3>In brief</h3><div class="brief"><Brief /></div></section>
-      {rest.length > 0 && <section><h3>More writing</h3>
-        {rest.map(p => <a class="item" href={at(p.id)}><b>{p.data.title}</b><span>{p.data.summary}</span></a>)}</section>}
-      <section><h3>The writer</h3><p>{s.writer}</p></section>
-    </aside>
-  </div>
+  <ul class="list">
+    {all.map(p => <li><a href={`/dispatch/${p.id}/`}><b>{p.data.title}</b><i aria-hidden="true"></i><time datetime={p.data.date.toISOString().slice(0, 10)}>{day(p.data.date)}</time></a></li>)}
+  </ul>
 </Paper>
