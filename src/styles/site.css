@@ -1,0 +1,33 @@
+/* fonts and the dark room, on every page */
+@font-face { font-family: 'Geist Variable'; src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Playfair Display Variable'; src: url('../../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Playfair Display Variable'; src: url('../../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-italic.woff2') format('woff2'); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Old Standard TT'; src: url('../../node_modules/@fontsource/old-standard-tt/files/old-standard-tt-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Old Standard TT'; src: url('../../node_modules/@fontsource/old-standard-tt/files/old-standard-tt-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Old Standard TT'; src: url('../../node_modules/@fontsource/old-standard-tt/files/old-standard-tt-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: UnifrakturCook; src: url('../../node_modules/@fontsource/unifrakturcook/files/unifrakturcook-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: Gambarino; src: url('/fonts/gambarino.woff2') format('woff2'); font-display: swap; }
+:root {
+  color-scheme: light;
+  --room: #0d0b0a; --screen: #16171b; --cream: #fff6e2; --gold: #ecd2a0; --paper: #f1ede2; --ink: #191714; --red: #b3261e;
+  --text: 'Old Standard TT', Georgia, serif; --head: 'Playfair Display Variable', Georgia, serif; --black: UnifrakturCook, Georgia, serif; --ui: 'Geist Variable', system-ui, sans-serif; --sign: Gambarino, Georgia, serif;
+}
+*, ::before, ::after { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--room); color: var(--ink); font: 18px/1.5 var(--text); }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+button { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid #f0a63c; outline-offset: 3px; }
+::selection { background: #f0c987; color: #191714; }
+/* a page opened by its own address: the sheet lies in the dark room */
+.page { padding: 0 max(16px, 3vw) 64px; }
+.page > main { max-width: 1060px; margin: 0 auto; box-shadow: 0 30px 80px #000; }
+.desk { display: flex; justify-content: space-between; gap: 16px; max-width: 1060px; min-height: 60px; align-items: center; margin: 0 auto; color: var(--cream); font: 19px/1.2 var(--sign); text-decoration: none; }
+.desk a { text-decoration: none; padding: 12px 0; }
+.desk:hover:not(p), .desk a:hover { color: var(--gold); }
+.sheet { background: #fff; }
+.page > .sheet { max-width: 900px; }
+.page > .desk:has(+ .sheet) { max-width: 900px; }
+.sheet img { display: block; background: #fff; width: 100%; height: auto; aspect-ratio: 612/792; }
+@media (max-width: 760px) { .page { padding: 0 0 32px; } .desk { padding: 0 18px; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

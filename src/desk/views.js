@@ -1,0 +1,57 @@
+// Lays a page over the desk and keeps the address right, so every view can be shared and the back button puts it down.
+import { today } from './today.js';
+const KIND = {
+  paper: { at: '/dispatch/', from: 'translate(-14vw,16vh) rotate(-5deg) scale(.42)' },
+  cv: { at: '/resume/', title: 'Résumé', link: ['Open the PDF', '/resume/Krish-Mehta-Resume.pdf'], from: 'translate(10vw,18vh) rotate(4deg) scale(.4)' },
+  projects: { at: '/projects/', title: 'Projects', link: ['Open in a new tab', 'https://krishpmehta.github.io/projects/'], from: 'translate(0,-8vh) scale(.3)' },
+};
+const kindOf = path => Object.keys(KIND).find(k => path.startsWith(KIND[k].at)) ?? null;
+const pages = new Map();
+const get = url => {
+  if (!pages.has(url)) pages.set(url, fetch(url).then(r => { if (!r.ok) throw r.status; return r.text(); }).then(t => new DOMParser().parseFromString(t, 'text/html')));
+  return pages.get(url);
+};
+/* onChange(kind | null): the camera leans in, or sits back */
+export const makeViews = ({ calm, onChange }) => {
+  const d = document.querySelector('#view'), box = d.querySelector('.in'), [title, link, shut] = d.querySelector('header').children, home = document.title;
+  let now = null, turn = 0;
+  const show = async (url, push) => {
+    const k = kindOf(url), v = KIND[k], mine = ++turn, fresh = now !== k;
+    if (push) history.pushState(null, '', url);
+    if (fresh) { now = k; onChange(k); }
+    try {
+      const [doc] = await Promise.all([k === 'projects' ? null : get(url), fresh && !d.open && !calm ? new Promise(r => setTimeout(r, k === 'projects' ? 750 : 420)) : 0]);
+      if (mine !== turn) return;
+      d.dataset.k = k; d.setAttribute('aria-label', v.title ?? 'The Dispatch'); box.className = 'in'; title.textContent = v.title ?? ''; link.textContent = v.link?.[0] ?? ''; if (v.link) link.href = v.link[1]; else link.removeAttribute('href');
+      shut.textContent = k === 'paper' ? 'Put it down' : 'Close';
+      if (doc) { box.replaceChildren(document.importNode(doc.querySelector('main'), true)); today(box); document.title = doc.title; }
+      else { box.innerHTML = `<iframe title="Krish's projects" src="${v.link[1]}"></iframe>`; document.title = 'Projects – ' + home; }
+      if (!d.open) { d.showModal(); if (!calm) d.animate([{ transform: v.from, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+      box.scrollTop = 0; box.tabIndex = -1; box.focus({ preventScroll: true });
+    } catch { location.href = url; }
+  };
+  const hide = push => {
+    if (!now) return;
+    const v = KIND[now]; now = null; turn++; document.title = home; onChange(null);
+    if (push) history.pushState(null, '', '/');
+    if (!d.open) return;
+    const end = () => { d.close(); box.replaceChildren(); };
+    if (calm) end(); else d.animate([{ transform: 'none', opacity: 1 }, { transform: v.from, opacity: 0 }], { duration: 300, easing: 'ease-in' }).onfinish = () => { if (!now) end(); };
+  };
+  shut.onclick = () => hide(true);
+  d.oncancel = e => { e.preventDefault(); hide(true); };
+  d.onclick = e => {
+    if (e.target === d) return hide(true);
+    const a = e.target.closest('a[href]');
+    if (a && !a.target && !e.metaKey && !e.ctrlKey && !e.shiftKey && a.origin === location.origin && kindOf(a.pathname) === 'paper') { e.preventDefault(); show(a.pathname, true); }
+    const m = e.target.closest('.sheet img');
+    if (m && matchMedia('(max-width:760px)').matches) { // a tap on the résumé zooms in and out
+      const p = m.getBoundingClientRect(), u = (e.clientX - p.left) / p.width, w = (e.clientY - p.top) / p.height;
+      box.classList.toggle('big');
+      const b = m.getBoundingClientRect(), o = box.getBoundingClientRect();
+      box.scrollBy(b.left + u * b.width - o.left - o.width / 2, b.top + w * b.height - o.top - o.height / 2);
+    }
+  };
+  addEventListener('popstate', () => { const k = kindOf(location.pathname); if (k) show(location.pathname, false); else hide(false); });
+  return { is: k => k in KIND, open: k => show(KIND[k].at, true), close: () => hide(true), get shown() { return d.open; }, warm: () => ['paper', 'cv'].forEach(k => get(KIND[k].at).catch(() => pages.delete(KIND[k].at))) };
+};

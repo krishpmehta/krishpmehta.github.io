@@ -1,0 +1,24 @@
+---
+import { render } from 'astro:content';
+import Paper from '../../layouts/Paper.astro';
+import Masthead from '../../components/Masthead.astro';
+import { pieces, day } from '../../content';
+export async function getStaticPaths() {
+  return (await pieces()).map(p => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const { Content } = await render(p);
+const rest = (await pieces()).filter(o => o.id !== p.id).slice(0, 4);
+---
+<Paper title={p.data.title} description={p.data.summary} hide={p.data.sample}>
+  <Masthead small />
+  <article class="piece">
+    <h1 class="head">{p.data.title}</h1>
+    <p class="deck">{p.data.summary}</p>
+    <p class="by">{day(p.data.date)}</p>
+    <div class="prose"><Content /></div>
+    <p class="end" aria-hidden="true">❦</p>
+    {rest.length > 0 && <section><h3>More writing</h3>
+      {rest.map(o => <a class="item" href={`/dispatch/${o.id}/`}><b>{o.data.title}</b><span>{o.data.summary}</span></a>)}</section>}
+  </article>
+</Paper>

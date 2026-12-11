@@ -1,0 +1,12 @@
+---
+import { getCollection, render } from 'astro:content';
+import Paper from '../layouts/Paper.astro';
+export async function getStaticPaths() {
+  return (await getCollection('pages')).map(p => ({ params: { page: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const { Content } = await render(p);
+---
+<Paper title={p.data.title} description={p.data.summary}>
+  <article class="piece"><h1 class="head">{p.data.title}</h1><div class="prose"><Content /></div></article>
+</Paper>

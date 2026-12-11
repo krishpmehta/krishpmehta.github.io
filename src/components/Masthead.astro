@@ -1,0 +1,8 @@
+---
+import { day } from '../content';
+const { small = false } = Astro.props;
+---
+<header class:list={['mast', { small }]}>
+  {small ? <a href="/dispatch/">The Dispatch</a> : <h1>The Dispatch</h1>}
+  <p><span>Karlsruhe</span><span data-today>{day(new Date())}</span><span>Late edition</span></p>
+</header>

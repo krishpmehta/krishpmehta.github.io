@@ -1,0 +1,20 @@
+name: Krish Mehta
+description: My desk at night. Writing, projects, music and my résumé.
+writer: Krish studies mechatronics at KIT, builds robot owls and writes a few words at a time.
+
+# The monitor types "I am Krish, I …"
+sentences:
+  - build robot owls
+  - study mechatronics
+  - write a few words
+  - collect films and songs
+
+email: uqrra@student.kit.edu
+
+# Icons in the dock. Leave one empty ("") and its icon goes away.
+links:
+  linkedin: https://linkedin.com/in/krish-mehta30072007
+  github: https://github.com/krishpmehta
+  spotify: https://open.spotify.com/user/31dol2b642dmpctbks5u4ymuvonq
+  letterboxd: https://letterboxd.com/inceptor07/
+  instagram: ""

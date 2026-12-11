@@ -1,0 +1,32 @@
+---
+import { settings } from '../content';
+import '../styles/site.css';
+interface Props { title?: string; description?: string; room?: boolean; hide?: boolean }
+const { title, description, room = false, hide = false } = Astro.props;
+const s = await settings();
+const full = title ? `${title} – ${s.name}` : s.name;
+const about = description ?? s.description;
+const url = new URL(Astro.url.pathname, Astro.site);
+const card = new URL('/card.jpg', Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{full}</title>
+<meta name="description" content={about}>
+<meta name="theme-color" content="#0d0b0a">
+{hide && <meta name="robots" content="noindex">}
+<link rel="canonical" href={url}>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content={full}>
+<meta property="og:description" content={about}>
+<meta property="og:url" content={url}>
+<meta property="og:image" content={card}>
+<meta name="twitter:card" content="summary_large_image">
+<slot name="head" />
+</head>
+<body class={room ? 'room' : 'page'}><slot /></body>
+</html>

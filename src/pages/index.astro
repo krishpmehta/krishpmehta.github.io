@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/paper.css';
+import '../styles/desk.css';
+import { pieces, settings } from '../content';
+const s = await settings();
+const all = await pieces();
+const names = { linkedin: 'LinkedIn', github: 'GitHub', spotify: 'Spotify', letterboxd: 'Letterboxd', instagram: 'Instagram' };
+const links = Object.entries(names).filter(([k]) => s.links[k]).map(([k, n]) => [n, s.links[k]]);
+const data = { sentences: s.sentences, email: s.email, links, lead: all[0].data.title, more: all.slice(1, 3).map(p => p.data.title) };
+---
+<Base>
+  <link slot="head" rel="preload" href="/fonts/gambarino.woff2" as="font" type="font/woff2" crossorigin>
+  <canvas id="c" role="img" aria-label="A desk at night, seen from the chair: a monitor, a newspaper, a speaker, a Raspberry Pi and a résumé."></canvas>
+  <div id="list">
+    <h1>{s.name}</h1>
+    <p>{s.writer}</p>
+    <nav aria-label="On the desk">
+      <a href="/dispatch/" data-k="paper">The Dispatch</a>
+      <a href="/projects/" data-k="projects">Projects</a>
+      <a href="/resume/" data-k="cv">Résumé</a>
+      {links.map(([n, u]) => <a href={u}>{n}</a>)}
+      <a href={`mailto:${s.email}`}>Email</a>
+      <a href="/privacy/">Privacy</a>
+    </nav>
+  </div>
+  <a id="spk" href={s.links.spotify} target="_blank" rel="noopener" aria-label="My music on Spotify"></a>
+  <nav id="dock" aria-label="Links"></nav>
+  <div id="toast" role="status"></div>
+  <dialog id="view"><header><b></b><a target="_blank" rel="noopener"></a><button type="button">Close</button></header><div class="in"></div></dialog>
+  <script type="application/json" id="data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+  <script>import '../desk/desk.js';</script>
+</Base>

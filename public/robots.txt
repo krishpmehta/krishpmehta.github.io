@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://krishpmehta.github.io/sitemap-index.xml
