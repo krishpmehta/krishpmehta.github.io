@@ -1,6 +1,6 @@
 name: Krish Mehta
 description: My desk at night. Writing, projects, music and my résumé.
-writer: I study mechatronics at KIT and build the wiring for a Formula Student race car.
+writer: I study mechatronics at KIT.
 
 # The monitor types "I'm Krish! I …"
 sentences:
@@ -22,6 +22,6 @@ links:
 # The narrow column in The Dispatch.
 column:
   - title: The writer
-    text: I study mechatronics at KIT and build the wiring for a Formula Student race car. I used to debate competitively, and never quite lost the habit of having an opinion.
+    text: I study mechatronics at KIT. This is where I write about everything else.
   - title: Next issue
     text: Printed at irregular hours, whenever I feel like writing, so feel free to read my two cents on life, media, politics, art and everything in between.
