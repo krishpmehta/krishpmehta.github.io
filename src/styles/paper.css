@@ -35,17 +35,27 @@
 .entries a:first-child h2 { font-size: clamp(36px, 6.2cqw, 56px); line-height: 1.02; font-weight: 900; letter-spacing: -.014em; } .entries a:first-child p { margin: 9px 0 10px; font-size: clamp(19px, 2.3cqw, 22px); }
 .entries a:hover h2 { color: var(--red); }
 /* three boxes, ruled off from each other and from the entries */
-aside { display: grid; grid-auto-rows: 1fr; border-left: 1px solid #1917148c; font-size: 16.5px; line-height: 1.42; }
+aside { display: grid; grid-template-rows: auto auto 1fr; border-left: 1px solid #1917148c; font-size: 16.5px; line-height: 1.42; }
 aside section { padding: 18px 0 18px 24px; } aside section + section { border-top: 1px solid #1917148c; }
 aside h3 { margin: 0 0 7px; font: italic 600 19px/1.15 var(--head); text-align: center; }
 aside p { margin: 0; text-align: justify; hyphens: auto; }
 aside section:first-child p::first-letter { float: left; padding: 3px 6px 0 0; font: 800 45px/.78 var(--head); }
+/* before the first piece is out */
+.entries.soon { display: grid; place-content: center; padding-bottom: 26px; text-align: center; } .entries.soon h2 { font-size: clamp(40px, 7cqw, 64px); font-weight: 900; letter-spacing: -.014em; }
+/* the owl in the corner */
+.owl { width: 104px; align-self: end; justify-self: end; margin: 22px 0 0 24px; overflow: visible; opacity: .85; }
+.owl :is(.eye, .pupil, .hat) { transform-box: fill-box; transform-origin: center; }
+.owl .eye { animation: blink 7s infinite; } .owl .pupil { animation: glance 14s infinite ease-in-out; }
+.owl .hat { transform-origin: 20% 90%; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); } .owl:hover .hat { transform: translateY(-5px) rotate(-12deg); }
+@keyframes blink { 0%, 95%, 99%, 100% { transform: none; } 97% { transform: scaleY(.06); } }
+@keyframes glance { 0%, 40%, 62%, 100% { transform: none; } 44%, 50% { transform: translateX(-3px); } 54%, 59% { transform: translateX(3px); } }
+
 /* one piece */
 .piece { max-width: 660px; margin: clamp(24px, 4cqw, 46px) auto 0; }
 .piece .prose { font-size: 20px; line-height: 1.55; }
 .by { margin: -6px 0 22px; padding-bottom: 12px; border-bottom: 1px solid; font-size: 16px; font-style: italic; }
 .end { margin: 26px 0 34px; text-align: center; font-size: 24px; }
 @container (max-width: 640px) {
-  .front { grid-template-columns: 1fr; gap: 26px; min-height: 0; } .entries { padding: 22px 0 0; } aside { border: 0; border-top: 1px solid; } aside section { padding-inline: 0; }
+  .front { grid-template-columns: 1fr; gap: 26px; min-height: 0; } .entries { padding: 22px 0 0; } .entries.soon { padding: 64px 0 44px; } aside { border: 0; border-top: 1px solid; } aside section { padding-inline: 0; }
   .mast p { display: block; text-align: center; } .mast p span { display: none; }
 }

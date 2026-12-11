@@ -1,6 +1,7 @@
 ---
 import Paper from '../../layouts/Paper.astro';
 import Masthead from '../../components/Masthead.astro';
+import Owl from '../../components/Owl.astro';
 import { pieces, settings, day, minutes } from '../../content';
 const all = await pieces();
 const s = await settings();
@@ -8,9 +9,10 @@ const s = await settings();
 <Paper title="The Dispatch" description={`Some thoughts and writings by ${s.name}.`}>
   <Masthead />
   <div class="front">
-    <div class="entries">
+    <div class:list={["entries", { soon: !all.length }]}>
       {all.map(p => <a href={`/dispatch/${p.id}/`}><h2>{p.data.title}</h2><p>{p.data.summary}</p><small>{day(p.data.date)} · {minutes(p)}</small></a>)}
+      {!all.length && <h2>Coming soon!</h2>}
     </div>
-    <aside>{s.column.map(c => <section><h3>{c.title}</h3><p>{c.text}</p></section>)}</aside>
+    <aside>{s.column.map(c => <section><h3>{c.title}</h3><p>{c.text}</p></section>)}<Owl /></aside>
   </div>
 </Paper>

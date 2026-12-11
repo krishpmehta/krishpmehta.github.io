@@ -1,0 +1,23 @@
+---
+// Lucy, in ink. She blinks, looks around, and lifts her hat when pointed at.
+const hatch = (x: number, y: number, h: number) => Array.from({ length: Math.floor(h / 4) }, (_, i) => `M${x + 1.5} ${y + 3 + i * 4}l9 -2.6`).join('');
+---
+<svg class="owl" viewBox="0 0 154 172" role="img" aria-label="Lucy the owl">
+  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 163h30M112 163h28M120 167h16" stroke-width="1.1" />
+    <path d="M35 97 21 103 9 137l6-4 3 9 5-8 4 6 8-22z" fill="currentColor" /><path d="M119 97l14 6 12 34-6-4-3 9-5-8-4 6-8-22z" fill="currentColor" />
+    <g fill="var(--paper)">
+      <path d="M51 152v8l5 3 4-3 5 3 4-3v-8zM85 152v8l4 3 5-3 4 3 5-3v-8z" />
+      <path d="M35 88l12 4v59l-12-8zM119 88l-12 4v59l12-8zM47 92h60v59H47z" />
+      <path d="M35 41l12 3v44l-12-4zM119 41l-12 3v44l12-4zM47 44h60v44H47z" />
+      <circle cx="77" cy="122" r="20" />
+    </g>
+    <path d={hatch(107, 46, 40) + hatch(107, 94, 50)} stroke-width="1" />
+    <path d="M70 110l3 2 3-2M80 110l3 2 3-2M65 118l3 2 3-2M75 118l3 2 3-2M85 118l3 2 3-2M65 126l3 2 3-2M75 126l3 2 3-2M85 126l3 2 3-2M70 134l3 2 3-2M80 134l3 2 3-2" stroke-width="1.2" />
+    <path d="M73 76h8l-4 7z" fill="currentColor" stroke-width="1.4" />
+  </g>
+  <g fill="currentColor"><circle cx="65.5" cy="63" r="12" /><circle cx="88.5" cy="63" r="12" /></g>
+  <g class="eye"><circle cx="65.5" cy="63" r="8.6" fill="var(--paper)" /><g class="pupil"><circle cx="66.5" cy="63" r="4.6" fill="currentColor" /><circle cx="65" cy="61.2" r="1.4" fill="var(--paper)" /></g></g>
+  <g class="eye"><circle cx="88.5" cy="63" r="8.6" fill="var(--paper)" /><g class="pupil"><circle cx="87.5" cy="63" r="4.6" fill="currentColor" /><circle cx="86" cy="61.2" r="1.4" fill="var(--paper)" /></g></g>
+  <g class="hat" fill="currentColor"><path d="M54 27h46v15q-23 5-46 0z" /><path d="M77 9l49 11-49 12-49-12z" /><path d="M77 20l41 3v16" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M116 38h4l1.5 9h-7z" /></g>
+</svg>
