@@ -28,11 +28,12 @@ html:has(.room), .room { height: 100%; overflow: hidden; overscroll-behavior: no
 #view[data-k=cv] { width: min(900px, 94vw); } #view[data-k=projects] { width: min(1280px, 95vw); background: #111; }
 #view[data-k=cv] { border-radius: 4px; overflow: hidden; background: #fff; } #view[data-k=cv] .in { padding-bottom: 72px; }
 #view[data-k=projects] { border-radius: 16px; overflow: hidden; } #view[data-k=projects] > header { background: var(--cream); color: #191714; } #view[data-k=projects] > header :is(a, button):hover { background: #0001; } #view[data-k=projects] > header a[href] + button { border-color: #0003; }
+#view[data-k=photos] { border-radius: 16px; overflow: hidden; background: var(--screen); } #view[data-k=photos] > header { background: var(--cream); color: #191714; } #view[data-k=photos] > header button:hover { background: #0001; } #view[data-k=photos] .in { padding-bottom: 72px; scrollbar-color: #4a4a4e #0000; } .in > .photos.empty { min-height: 100%; }
 #view iframe { display: block; width: 100%; height: 100%; border: 0; background: #111; }
 /* the newspaper is only as tall as what is printed on it */
-#view[data-k=paper] { width: min(820px, 94vw); height: fit-content; min-height: min(600px, 80dvh); max-height: calc(100dvh - 48px); } #view[data-k=paper] .in { padding-bottom: 64px; }
+#view[data-k=paper] { width: min(960px, 94vw); height: fit-content; min-height: min(600px, 80dvh); max-height: calc(100dvh - 48px); } #view[data-k=paper] .in { padding-bottom: 64px; }
 @media (max-width: 760px) {
-  #view, #view:is([data-k=cv], [data-k=projects], [data-k=paper]) { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; }
+  #view, #view:is([data-k=cv], [data-k=projects], [data-k=photos], [data-k=paper]) { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; }
   #view[data-k=cv] .in:not(.big) { overflow-x: hidden; }
   .in > .sheet img { width: 110%; max-width: none; margin-left: -5%; } .in.big > .sheet { width: max-content; } .in.big > .sheet img { width: 240vw; margin: 0; }
   .in > .sheet::after { content: 'Tap the page to zoom'; display: block; padding: 4px 20px 20px; text-align: center; color: #8a857c; font: 18px var(--sign); } .in.big > .sheet::after { content: none; }

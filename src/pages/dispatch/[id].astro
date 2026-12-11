@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import Paper from '../../layouts/Paper.astro';
 import Masthead from '../../components/Masthead.astro';
-import { pieces, day } from '../../content';
+import { pieces, day, minutes } from '../../content';
 export async function getStaticPaths() {
   return (await pieces()).map(p => ({ params: { id: p.id }, props: { p } }));
 }
@@ -14,7 +14,7 @@ const { Content } = await render(p);
   <article class="piece">
     <h1 class="head">{p.data.title}</h1>
     <p class="deck">{p.data.summary}</p>
-    <p class="by">{day(p.data.date)}</p>
+    <p class="by">{day(p.data.date)} · {minutes(p)}</p>
     <div class="prose"><Content /></div>
     <p class="end" aria-hidden="true">❦</p>
   </article>

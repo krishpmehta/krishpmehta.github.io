@@ -26,6 +26,7 @@ export const collections = {
       name: z.string(),
       description: z.string(),
       writer: z.string(),
+      column: z.array(z.object({ title: z.string(), text: z.string() })),   // the narrow column in The Dispatch
       email: z.string().email(),
       sentences: z.array(z.string()).min(1),
       links: z.object({ linkedin: link, github: link, spotify: link, letterboxd: link, instagram: link }),

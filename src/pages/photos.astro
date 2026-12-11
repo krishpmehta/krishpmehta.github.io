@@ -1,0 +1,14 @@
+---
+// Every picture in src/content/photos, in order of file name, last first. The name without its number is the description.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import '../styles/photos.css';
+const files = import.meta.glob('../content/photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, import: 'default' });
+const all = Object.entries(files).sort(([a], [b]) => b.localeCompare(a, 'en', { numeric: true })).map(([path, src]) => ({ src, alt: path.split('/').pop().replace(/\.\w+$/, '').replace(/^[\d\s._-]+/, '').replace(/[-_]+/g, ' ') || 'A photo by Krish' }));
+---
+<Base title="Photos" description="Photos by Krish Mehta." hide={!all.length}>
+  <a class="desk" href="/">Back to the desk</a>
+  <main class:list={['photos', { empty: !all.length }]}>
+    {all.length ? all.map(p => <Image src={p.src} alt={p.alt} widths={[480, 960, 1600]} sizes="(max-width: 760px) 94vw, 480px" />) : <p>No photos yet.</p>}
+  </main>
+</Base>

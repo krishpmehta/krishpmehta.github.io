@@ -1,13 +1,16 @@
 ---
 import Paper from '../../layouts/Paper.astro';
 import Masthead from '../../components/Masthead.astro';
-import { pieces, settings, day } from '../../content';
+import { pieces, settings, day, minutes } from '../../content';
 const all = await pieces();
 const s = await settings();
 ---
 <Paper title="The Dispatch" description={`Some thoughts and writings by ${s.name}.`}>
   <Masthead />
-  <ul class="list">
-    {all.map(p => <li><a href={`/dispatch/${p.id}/`}><b>{p.data.title}</b><i aria-hidden="true"></i><time datetime={p.data.date.toISOString().slice(0, 10)}>{day(p.data.date)}</time></a></li>)}
-  </ul>
+  <div class="front">
+    <div class="entries">
+      {all.map(p => <a href={`/dispatch/${p.id}/`}><h2>{p.data.title}</h2><p>{p.data.summary}</p><small>{day(p.data.date)} · {minutes(p)}</small></a>)}
+    </div>
+    <aside>{s.column.map(c => <section><h3>{c.title}</h3><p>{c.text}</p></section>)}</aside>
+  </div>
 </Paper>

@@ -1,0 +1,5 @@
+/* the photos app */
+.photos { columns: 2; column-gap: 14px; padding: 14px; background: var(--screen); color: var(--cream); border-radius: 16px; }
+.photos img { display: block; width: 100%; height: auto; margin-bottom: 14px; border-radius: 8px; break-inside: avoid; }
+.photos.empty { display: grid; place-items: center; min-height: 320px; font: 26px/1.3 var(--sign); }
+@media (max-width: 760px) { .photos { columns: 1; } }
