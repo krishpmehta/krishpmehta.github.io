@@ -51,8 +51,7 @@ const bend=(g,r=12)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){c
 const SK=1.25;
 /* the screen is a car's wiring harness: one wire per dock icon, all running to a round motorsport connector */
 const HUES={LinkedIn:['#4aa8ff','#44658c'],GitHub:['#f1ede4','#8d897f'],Spotify:['#3ddc84','#4a7a60'],Letterboxd:['#ff9a3d','#946642'],Instagram:['#ff5aa5','#8c5570'],Email:['#ffe15a','#988a50']};
-const WIRE=apps.map(a=>HUES[a[0]][0]),DIM=apps.map(a=>HUES[a[0]][1]),GOLD='#ecd2a0';
-//'#4aa8ff','#f1ede4','#3ddc84','#ff9a3d','#ff5aa5','#ffe15a'],DIM=['#44658c','#8d897f','#4a7a60','#946642','#8c5570','#988a50'],GOLD='#ecd2a0';
+const WIRE=apps.map(a=>HUES[a[0]][0]),DIM=apps.map(a=>HUES[a[0]][1]),GOLD='#f2d296',SOFT='#bab1a0'; // the verb, and the rest of the sentence
 let loom=null;const sig=Array(apps.length).fill(null),fire=(k,d)=>{if(!calm)sig[k]={t:0,d}},pinAt=k=>{const a=k/6*6.2832-1.05;return [54*Math.cos(a),54*Math.sin(a)]};
 const path=d=>{const s=document.createElementNS('http://www.w3.org/2000/svg','path');s.setAttribute('d',d);return {p:new Path2D(d),el:s}};
 const layLoom=()=>{if(loom?.phone===phone)return;loom={phone,th:phone?6:7,w:WIRE.map((_,k)=>{const X=DX(k);
@@ -74,12 +73,12 @@ const pics=apps.map(a=>{const c=document.createElement('canvas');c.width=c.heigh
 let big=0;
 /* the screen is three layers, so a moving caret or a growing icon only redraws its own strip */
 const F='Gambarino,serif',TX=()=>phone?96:104,TY=()=>phone?160:170;
-const gnd=tex(1640*SK,700*SK,x=>{x.save();x.scale(SK,SK);x.fillStyle='#16171b';x.fillRect(0,0,1640,700);drawLoom(x);x.textAlign='left';x.fillStyle='#fff6e2';x.font=`400 ${phone?100:78}px ${F}`;x.fillText('I am Krish, I',TX(),TY());
+const gnd=tex(1640*SK,700*SK,x=>{x.save();x.scale(SK,SK);x.fillStyle='#16171b';x.fillRect(0,0,1640,700);drawLoom(x);x.textAlign='left';x.fillStyle=SOFT;x.font=`400 ${phone?100:78}px ${F}`;x.fillText('I am Krish, I',TX(),TY());
  if(!phone){const d=new Date();x.textAlign='right';x.fillStyle='#fff6e2e0';x.font=`400 30px ${F}`;x.fillText(d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'   '+d.toTimeString().slice(0,5),1600,58)}x.restore()});
 const strip=(X,Y,w,h,draw)=>({X,Y,w,h,t:tex(w*SK,h*SK,x=>{x.save();x.scale(SK,SK);x.drawImage(gnd.image,X*SK,Y*SK,w*SK,h*SK,0,0,w,h);x.translate(-X,-Y);draw(x);x.restore()})});
 const tag=(x,i,p)=>{const f=phone?76:30,bh=f*1.66,X=p.x;x.font=`400 ${f}px ${F}`;x.textAlign='center';const k=x.measureText(apps[i][0]).width+f*1.3,y=p.y-p.s*IC/2-bh-(phone?22:16),c=Math.min(1620-k/2,Math.max(20+k/2,X));x.fillStyle='#000';x.beginPath();x.roundRect(c-k/2,y,k,bh,bh*.3);x.fill();x.beginPath();x.moveTo(X-f/3,y+bh-1);x.lineTo(X+f/3,y+bh-1);x.lineTo(X,y+bh+f/3);x.fill();x.fillStyle='#fff6e2';x.fillText(apps[i][0],c,y+bh*.7)};
 const words=strip(88,185,1450,215,x=>{const X=TX()-4;x.font=`400 100px ${F}`;big=Math.min(phone?178:168,100*(phone?1380:1060)/Math.max(...verbs.map(v=>x.measureText(v+'.').width)));const Y=TY()+big*.98;
- x.textAlign='left';x.font=`400 ${big}px ${F}`;x.fillStyle=GOLD;x.fillText(line,X,Y);if(caret){x.fillStyle='#fff6e2';x.beginPath();x.roundRect(X+12+x.measureText(line).width,TY()+big*.26,8,big*.84,4);x.fill()}if(phone&&hi>=0)tag(x,hi,dockNow()[hi])});
+ x.textAlign='left';x.font=`400 ${big}px ${F}`;const verb=line.split(' ')[0];x.fillStyle=SOFT;x.fillText(line.slice(verb.length),X+x.measureText(verb).width,Y);x.fillStyle=GOLD;x.fillText(verb,X,Y);if(caret){x.fillStyle=SOFT;x.beginPath();x.roundRect(X+12+x.measureText(line).width,TY()+big*.26,8,big*.84,4);x.fill()}if(phone&&hi>=0)tag(x,hi,dockNow()[hi])});
 const bar=strip(20,400,1600,300,x=>{const dk=dockNow(),h=IC+(phone?48:30),a=dk[0],b=dk[dk.length-1],pd=phone?30:24,x0=a.x-a.s*IC/2-pd;x.fillStyle='#24262cf5';x.beginPath();x.roundRect(x0,DY-h/2,b.x+b.s*IC/2+pd-x0,h,IC*.4);x.fill();x.strokeStyle='#ffffff38';x.lineWidth=2;x.stroke();
  dk.forEach((p,i)=>{const s=p.s*IC/100;x.drawImage(pics[i],p.x-60*s,p.y-60*s,120*s,120*s)});if(!phone&&hi>=0)tag(x,hi,dk[hi])});
 let seen='';const scr={draw(only){const k=[phone,hi,new Date().getMinutes()]+'';if(k!==seen||!only){seen=k;gnd.draw();only=null}if(only!=='bar')words.t.draw();if(only!=='words')bar.t.draw()}};
