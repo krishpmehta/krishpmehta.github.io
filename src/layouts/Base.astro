@@ -27,6 +27,7 @@ const card = new URL('/card.jpg', Astro.site);
 <meta property="og:image" content={card}>
 <meta name="twitter:card" content="summary_large_image">
 <slot name="head" />
+<script is:inline data-goatcounter="https://krishpmehta.goatcounter.com/count" async src="/count.js"></script>
 </head>
 <body class={room ? 'room' : 'page'}><slot /></body>
 </html>

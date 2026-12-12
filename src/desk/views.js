@@ -27,6 +27,7 @@ export const makeViews = ({ calm, onChange }) => {
       if (doc) { box.replaceChildren(document.importNode(doc.querySelector('main'), true)); document.title = doc.title; }
       else { box.innerHTML = `<iframe title="Krish's projects" src="${v.link[1]}"></iframe>`; const f = box.firstChild; f.onload = () => { try { const s = f.contentDocument.createElement('style'); s.textContent = 'html{scrollbar-width:thin;scrollbar-color:#4a4a4e #0000}'; f.contentDocument.head.append(s); } catch {} }; document.title = 'Projects – ' + home; }
       if (!d.open) { d.showModal(); if (!calm) d.animate([{ transform: v.from, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+      window.goatcounter?.count?.({ path: url }); // a page laid over the desk counts as a visit to it
       box.scrollTop = 0; box.tabIndex = -1; box.focus({ preventScroll: true });
     } catch { location.href = url; }
   };
