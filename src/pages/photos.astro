@@ -9,6 +9,7 @@ const all = Object.entries(files).sort(([a], [b]) => b.localeCompare(a, 'en', { 
 <Base title="Photos" description="Photos by Krish Mehta." hide={!all.length}>
   <a class="desk" href="/">Back to the desk</a>
   <main class:list={['photos', { empty: !all.length }]}>
+    <h1 class="sr">Photos</h1>
     {all.length ? all.map(p => <Image src={p.src} alt={p.alt} widths={[480, 960, 1600]} sizes="(max-width: 760px) 94vw, 480px" />) : <p>No photos yet.</p>}
   </main>
 </Base>

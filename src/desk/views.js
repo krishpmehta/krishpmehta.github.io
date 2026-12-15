@@ -14,19 +14,27 @@ const get = url => {
 /* onChange(kind | null): the camera leans in, or sits back */
 export const makeViews = ({ calm, onChange }) => {
   const d = document.querySelector('#view'), box = d.querySelector('.in'), [title, link, shut] = d.querySelector('header').children, home = document.title;
-  let now = null, turn = 0;
+  let now = null, turn = 0, run = null;
+  /* the sheet always moves on from where it is right now, so it can turn round halfway */
+  const move = (from, to, duration, done) => {
+    const c = getComputedStyle(d), at = from ?? { transform: c.transform, opacity: c.opacity };
+    const next = d.animate([at, to], { duration, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'forwards' });
+    run?.cancel(); run = next;
+    next.onfinish = () => { done?.(); next.cancel(); if (run === next) run = null; };
+  };
   const show = async (url, push) => {
     const k = kindOf(url), v = KIND[k], mine = ++turn, fresh = now !== k;
     if (push) history.pushState(null, '', url);
     if (fresh) { now = k; onChange(k); }
     try {
-      const [doc] = await Promise.all([k === 'projects' ? null : get(url), fresh && !d.open && !calm ? new Promise(r => setTimeout(r, k === 'projects' || k === 'photos' ? 750 : 420)) : 0]);
+      const [doc] = await Promise.all([k === 'projects' ? null : get(url), fresh && !d.open && !calm ? new Promise(r => setTimeout(r, k === 'projects' || k === 'photos' ? 400 : 200)) : 0]);
       if (mine !== turn) return;
       d.dataset.k = k; d.setAttribute('aria-label', v.title ?? 'The Dispatch'); box.className = 'in'; title.textContent = v.title ?? ''; link.textContent = v.link?.[0] ?? ''; if (v.link) link.href = v.link[1]; else link.removeAttribute('href');
       shut.textContent = k === 'paper' ? 'Put it down' : 'Close';
       if (doc) { box.replaceChildren(document.importNode(doc.querySelector('main'), true)); document.title = doc.title; }
       else { box.innerHTML = `<iframe title="Krish's projects" src="${v.link[1]}"></iframe>`; const f = box.firstChild; f.onload = () => { try { const s = f.contentDocument.createElement('style'); s.textContent = 'html{scrollbar-width:thin;scrollbar-color:#4a4a4e #0000}'; f.contentDocument.head.append(s); } catch {} }; document.title = 'Projects – ' + home; }
-      if (!d.open) { d.showModal(); if (!calm) d.animate([{ transform: v.from, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+      const up = d.open; d.classList.remove('off'); if (!up) d.showModal();
+      if (!calm && (!up || run)) move(up ? null : { transform: v.from, opacity: 0 }, { transform: 'none', opacity: 1 }, 450);
       window.goatcounter?.count?.({ path: url }); // a page laid over the desk counts as a visit to it
       box.scrollTop = 0; box.tabIndex = -1; box.focus({ preventScroll: true });
     } catch { location.href = url; }
@@ -37,10 +45,11 @@ export const makeViews = ({ calm, onChange }) => {
     if (push) history.pushState(null, '', '/');
     if (!d.open) return;
     const end = () => { d.close(); box.replaceChildren(); };
-    if (calm) end(); else d.animate([{ transform: 'none', opacity: 1 }, { transform: v.from, opacity: 0 }], { duration: 300, easing: 'ease-in' }).onfinish = () => { if (!now) end(); };
+    if (calm) end(); else { d.classList.add('off'); move(null, { transform: v.from, opacity: 0 }, 220, end); }
   };
   shut.onclick = () => hide(true);
   d.oncancel = e => { e.preventDefault(); hide(true); };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && now && !d.open) hide(true); }); // while the camera is still leaning in
   d.onclick = e => {
     if (e.target === d) return hide(true);
     const a = e.target.closest('a[href]');
