@@ -4,6 +4,7 @@ const KIND = {
   cv: { at: '/resume/', title: 'Résumé', link: ['Open the PDF', '/resume/Krish-Mehta-Resume.pdf'], from: 'translate(10vw,18vh) rotate(4deg) scale(.4)' },
   projects: { at: '/projects/', title: 'Projects', link: ['Open in a new tab', 'https://krishpmehta.github.io/projects/'], from: 'translate(0,-8vh) scale(.3)' },
   photos: { at: '/photos/', title: 'Photos', from: 'translate(0,-8vh) scale(.3)' },
+  map: { at: '/map/', title: 'Where I’ve been', from: 'translate(22vw,-14vh) scale(.3)' },
 };
 const kindOf = path => Object.keys(KIND).find(k => path.startsWith(KIND[k].at)) ?? null;
 const pages = new Map();

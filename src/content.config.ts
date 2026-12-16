@@ -20,6 +20,20 @@ export const collections = {
     loader: glob({ pattern: '[^_]*.md', base: './src/content/pages' }),
     schema: z.object({ title: z.string(), summary: z.string() }),
   }),
+  // the map on the wall behind the desk: one pin per place, in the order he went
+  places: defineCollection({
+    loader: glob({ pattern: 'places.yaml', base: './src/content' }),
+    schema: z.object({
+      places: z.array(z.object({
+        name: z.string(),
+        when: z.string(),
+        note: z.string().default(''),
+        lat: z.number().min(-60).max(84),     // the map shows 84°N to 60°S
+        lon: z.number().min(-180).max(180),
+        photo: z.string().optional(),         // a file in src/content/places/
+      })).min(1),
+    }),
+  }),
   settings: defineCollection({
     loader: glob({ pattern: 'settings.yaml', base: './src/content' }),
     schema: z.object({

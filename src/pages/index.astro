@@ -2,12 +2,14 @@
 import Base from '../layouts/Base.astro';
 import '../styles/paper.css';
 import '../styles/photos.css';
+import '../styles/map.css';
 import '../styles/desk.css';
-import { settings } from '../content';
+import { settings, places } from '../content';
 const s = await settings();
 const names = { linkedin: 'LinkedIn', github: 'GitHub', spotify: 'Spotify', letterboxd: 'Letterboxd', instagram: 'Instagram' };
 const links = Object.entries(names).filter(([k]) => s.links[k]).map(([k, n]) => [n, s.links[k]]);
-const data = { sentences: s.sentences, email: s.email, links };
+const pins = (await places()).map(p => ({ name: p.name, lat: p.lat, lon: p.lon }));
+const data = { sentences: s.sentences, email: s.email, links, pins };
 ---
 <Base>
   <link slot="head" rel="preload" href="/fonts/gambarino.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,6 +22,7 @@ const data = { sentences: s.sentences, email: s.email, links };
       <a href="/projects/" data-k="projects">Projects</a>
       <a href="/resume/" data-k="cv">Résumé</a>
       <a href="/photos/" data-k="photos">Photos</a>
+      <a href="/map/" data-k="map">Map</a>
       {links.map(([n, u]) => <a href={u}>{n}</a>)}
       <a href={`mailto:${s.email}`}>Email</a>
       <a href="/privacy/">Privacy</a>
