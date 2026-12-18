@@ -28,7 +28,8 @@ export const makePen=(R,S,spot,fill)=>{
  c=mix(ROOM,c,obj);
  vec3 line=mix(c*.5+vec3(.20,.175,.14)*(.35+.65*lamp),INK,smoothstep(.03,.085,lm));
  vec3 glow=hot>.95?vec3(.62,.025,.02):vec3(.8,.33,.04);c=mix(c,mix(line,glow,min(1.,hot*1.1)),e);
- if(halo>0.){float own=mod(b.w,2.),g=0.;for(int i=0;i<30;i++){float t=float(i)*2.4,d=1.5+float(i)*.36;g+=mod(texture(B,v+vec2(cos(t),sin(t))*d*w*px).w,2.);}c=mix(c,vec3(1.,.42,.04),own>0.?own*.1:min(1.,g/13.)*.85);}
+ /* the glow round a thing that wants a tap: wider, and fading the further out it reaches */
+ if(halo>0.){float own=mod(b.w,2.),g=0.;for(int i=0;i<40;i++){float t=float(i)*2.4,d=1.5+float(i)*.55;g+=(1.-float(i)/40.)*mod(texture(B,v+vec2(cos(t),sin(t))*d*w*px).w,2.);}g/=20.5;c=mix(c,vec3(1.,.42,.04),own>0.?own*.14:smoothstep(0.,.42,g)*.92);}
  c=min(c,1.);o=vec4(mix(12.92*c,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1.);}`}));quad.frustumCulled=false;
  const Q=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1);Q.add(quad);
  return {

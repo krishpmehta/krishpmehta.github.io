@@ -239,8 +239,8 @@ let lit=-1;
 const wireTick=dt=>{layRibs();if(hi!==lit){lit=hi;if(hi>=0&&!sig[hi])fire(hi,1.4)}
  ribs.forEach((m,k)=>{const s=sig[k];m.visible=!!s;if(!s)return;s.t+=dt/s.d;const n=m.userData.n,L=10,h=Math.floor(s.t*(n+L)),a=Math.max(0,h-L),b=Math.min(n,h);m.visible=b>a;m.geometry.setDrawRange(a*6,(b-a)*6);if(s.t>=1){sig[k]=null;m.visible=false}})};
 
-/* on a phone nothing can be pointed at, so every few seconds the four things that open rise and glow, one after the other, each until it has been opened */
-const TAP={paper:0,cv:.3,projects:.9,music:1.5},hint=(k,t)=>{if(!phone||opened.has(k)||foc||!(k in TAP)||t<1.5)return 0;const u=(t-1.5-TAP[k])%5;return calm?.8:u>0&&u<2.2?+(Math.sin(u/2.2*Math.PI)**.7).toFixed(2):0};
+/* every few seconds the five things that open rise and glow, one after the other, each until it has been opened: on a phone nothing can be pointed at, and on a computer few think to. A soft swell in and out, so nothing jumps */
+const TAP={paper:0,cv:.35,projects:.9,music:1.45,map:2},hint=(k,t)=>{if(opened.has(k)||foc||!(k in TAP)||t<1.5)return 0;const u=(t-1.5-TAP[k])%5.5;return calm?.8:u>0&&u<2.4?+(Math.sin(u/2.4*Math.PI)**2).toFixed(2):0};
 
 /* a frame is drawn only when something on it has changed: what the visitor moves at once, the rest (typing, the keys, the LED, the sky) at most 30 times a second. The sky's clock also turns the globe. */
 let prev='',hush='',at=0;const stamp=t=>[cam.matrixWorld.elements.map(v=>v.toFixed(4)),W,H,R.getPixelRatio(),lampI.toFixed(3),irI.toFixed(3),now.getHex(),warmth,bar.t.version,Object.values(items).map(o=>(o.h||0).toFixed(3)),ribs.map(m=>m.visible?m.geometry.drawRange.start+m.geometry.drawRange.count:''),hov===items.music?t:0].join();
@@ -260,7 +260,7 @@ const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=(ms-t0)/1000,dt=Math
 
  keyTick(dt);
  led.visible=Math.sin(t*9)+Math.sin(t*23)>-.3;const jam=hov===items.music,beat=jam&&!calm;spk.scale.setScalar(1+(beat?Math.abs(Math.sin(t*6.5))*.02:0));bars.forEach((b,n)=>{b.visible=jam;b.scale.y=calm?.5:.2+.8*Math.abs(Math.sin(t*(3+n%4)+n*1.3))});
- let halo=0;for(const k of ['paper','projects','cv','music','iris','map']){const o=items[k],nudge=hint(k,t),up=hov===o&&!foc?.14:nudge*.22;halo=Math.max(halo,nudge);o.v+=((up-o.h)*90-o.v*9)*dt;o.h+=o.v*dt;o.i.position.y=Math.max(0,o.h);if(nudge!==o.n&&o!==was){o.n=nudge;hot(o.g,nudge*.94)}}
+ let halo=0;for(const k of ['paper','projects','cv','music','iris','map']){const o=items[k],nudge=hint(k,t),up=hov===o&&!foc?.14:nudge*.3;halo=Math.max(halo,nudge);o.v+=((up-o.h)*90-o.v*9)*dt;o.h+=o.v*dt;o.i.position.y=Math.max(0,o.h);if(nudge!==o.n&&o!==was){o.n=nudge;hot(o.g,nudge*.94)}}
  tp.copy(seat);tl.copy(look);
  if(foc==='projects'||foc==='photos'){const z=cam.aspect<.9?12.2:8.6/Math.min(1.4,cam.aspect);tp.set(.2,3.7,-2.6+z);tl.set(.2,2.85,-2.6)}else if(foc){items[foc].g.getWorldPosition(q);tl.lerp(q,.6);tp.lerp(q,.28)}else if(!calm&&!phone){tp.x+=ptr.x*.5;tp.y+=ptr.y*.2;tl.x+=ptr.x*.7;tl.y+=ptr.y*.25}
  spin.rotation.y=calm?3.4:3.4+t*.16;const e=calm?1:1-Math.exp(-dt*3.4);P.lerp(tp,e);L.lerp(tl,e);cam.position.copy(P);cam.lookAt(L);cam.updateMatrixWorld();outside.set(t,dt,lampI,cam,seat);
