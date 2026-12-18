@@ -20,7 +20,7 @@ export const collections = {
     loader: glob({ pattern: '[^_]*.md', base: './src/content/pages' }),
     schema: z.object({ title: z.string(), summary: z.string() }),
   }),
-  // the map on the wall behind the desk: one pin per place, in the order he went
+  // the globe on the desk: one pin per place, in the order he went
   places: defineCollection({
     loader: glob({ pattern: 'places.yaml', base: './src/content' }),
     schema: z.object({
@@ -28,9 +28,10 @@ export const collections = {
         name: z.string(),
         when: z.string(),
         note: z.string().default(''),
-        lat: z.number().min(-60).max(84),     // the map shows 84°N to 60°S
+        lat: z.number().min(-90).max(90),
         lon: z.number().min(-180).max(180),
-        photo: z.string().optional(),         // a file in src/content/places/
+        photos: z.string().optional(),        // a folder in src/content/places/
+        alt: z.array(z.string()).default([]), // what each photo shows, in the same order
       })).min(1),
     }),
   }),

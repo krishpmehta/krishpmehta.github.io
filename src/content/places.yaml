@@ -1,35 +1,35 @@
-# The map on the wall behind the desk: one pin per place, in the order you went.
+# The globe on the desk: one pin per place, in the order you went. Click a pin and its photos spill out.
 # lat, lon: decimal degrees, north and east positive (right-click a spot in Google Maps to copy them).
-# photo: optional, a picture in src/content/places/, by file name.
-# Everything but Karlsruhe is a placeholder: replace them before publishing.
+# photos: optional, a folder in src/content/places/; every picture in it shows, in file-name order.
+# alt: optional, a few words on what each photo shows, in the same order, for people who can't see them.
 places:
   - name: Karlsruhe
     when: Studying at KIT
-    note: "[A line about Karlsruhe]"
     lat: 49.01
     lon: 8.40
-  - name: "[Place 2]"
-    when: "[Month Year]"
-    note: "[A memory from here]"
-    lat: 44
-    lon: 16
-  - name: "[Place 3]"
-    when: "[Month Year]"
-    note: "[A memory from here]"
-    lat: 20
-    lon: 75
-  - name: "[Place 4]"
-    when: "[Month Year]"
-    note: "[A memory from here]"
-    lat: 40.7
-    lon: -74
-  - name: "[Place 5]"
-    when: "[Month Year]"
-    note: "[A memory from here]"
-    lat: 35.7
-    lon: 139.7
-  - name: "[Place 6]"
-    when: "[Month Year]"
-    note: "[A memory from here]"
-    lat: -33.9
-    lon: 151.2
+  - name: Chicago
+    when: Sep – Oct 2023
+    lat: 41.88
+    lon: -87.63
+    photos: chicago
+    alt:
+      - The plane at the gate in Germany
+      - The wing over the clouds
+      - A suburban street in autumn
+      - Pizza with friends
+      - A football game under the lights
+      - Friends in the car, dressed up
+      - A street at dusk
+      - Trees in front of a station
+      - Walking under the L tracks
+      - The skyline from a bridge over the river
+      - Downtown towers
+      - The skyline across Lake Michigan
+      - A downtown street
+      - Willis Tower
+      - A painting in a gallery
+      - Glass towers in the Loop
+      - The Bean in front of the skyline
+      - The skyline from the lakeshore
+      - The plane home
+      - City lights from the night flight

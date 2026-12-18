@@ -1,40 +1,32 @@
 ---
-// The map from the wall behind the desk: a pin for every place in src/content/places.yaml, and a card for the one picked.
-// No script: the pins are labels for radio buttons, so it also works when the desk lays this page over itself.
+// The globe from the desk, close up, with a pin for every place in src/content/places.yaml.
+// Each place's photos wait in a template; src/map/globe.js draws the globe and opens them as a gallery.
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import '../styles/map.css';
 import { places } from '../content';
-import { LAND, TOP, ROWS, spot } from '../map/land.js';
-const files = import.meta.glob('../content/places/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, import: 'default' });
-const pic = (name?: string) => name ? Object.entries(files).find(([p]) => p.endsWith('/' + name))?.[1] : undefined;
-const all = (await places()).map((p, i) => { const [x, y] = spot(p.lat, p.lon); return { ...p, id: `pl${i}`, left: (x * 100).toFixed(2), top: (y * 100).toFixed(2), src: pic(p.photo) }; });
-/* the picked place lifts its pin, shows its card and lights its name */
-const css = all.map(p => `#${p.id}:checked~.board .card.${p.id}{display:block}#${p.id}:checked~.board label[for=${p.id}]{--up:1}#${p.id}:checked~.names label[for=${p.id}]{background:var(--gold);color:var(--ink);border-color:var(--gold)}#${p.id}:focus-visible~.names label[for=${p.id}]{outline:3px solid #f0a63c;outline-offset:3px}`).join('');
-const grid = [1, 2, 3, 4, 5].map(k => `M0,${k * 30 - TOP}H360`).join('') + [1, 2, 3, 4, 5].map(k => `M${k * 60},0V${ROWS}`).join('');
+const files = import.meta.glob('../content/places/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, import: 'default' });
+const pics = (dir?: string) => dir ? Object.entries(files).filter(([p]) => p.includes(`/places/${dir}/`)).sort(([a], [b]) => a.localeCompare(b)).map(([, v]) => v as ImageMetadata) : [];
+const all = (await places()).map(p => ({ ...p, pics: pics(p.photos) }));
 ---
-<Base title="Where I've been" description="A map of the places where Krish Mehta has been and made memories.">
+<Base title="Where I've been" description="A globe with the places Krish Mehta has been, and photos from them.">
   <a class="desk" href="/">Back to the desk</a>
   <main class="places">
-    <h1>Where I’ve been <small>{all.length} places, so far</small></h1>
-    <style is:inline set:html={css}></style>
-    {all.map((p, i) => <input class="pick" type="radio" name="place" id={p.id} checked={i === 0} aria-label={p.name} />)}
-    <div class="board">
-      <figure class="chart">
-        <div>
-          <svg viewBox={`0 0 360 ${ROWS}`} aria-hidden="true"><path class="grid" d={grid} /><path class="shore" transform={`translate(0 ${-TOP})`} d={LAND} /><path class="land" transform={`translate(0 ${-TOP})`} d={LAND} /></svg>
-          {all.map(p => <label for={p.id} class="pin" style={`left:${p.left}%;top:${p.top}%`} title={p.name}><span class="sr">{p.name}</span></label>)}
-        </div>
-      </figure>
-      {all.map(p => (
-        <article class:list={['card', p.id]}>
-          {p.src && <Image src={p.src} alt={`${p.name}, ${p.when}`} widths={[320, 640]} sizes="300px" />}
-          <h2>{p.name}</h2>
-          <p class="when">{p.when}</p>
-          {p.note && <p class="note">{p.note}</p>}
-        </article>
-      ))}
+    <h1>Where I’ve been</h1>
+    <div class="stage">
+      <div class="globe"></div>
+      <p class="tip">Drag to spin it.<br>Tap a pin.</p>
     </div>
-    <div class="names">{all.map(p => <label for={p.id}>{p.name}</label>)}</div>
+    {all.map(p => (
+      <template class="trip" data-name={p.name} data-when={p.when} data-note={p.note} data-lat={p.lat} data-lon={p.lon}>
+        {p.pics.map((src, k) => (
+          <figure class="ph" style={`--ar:${(src.width / src.height).toFixed(3)}`}><Image src={src} alt={p.alt[k] ?? `${p.name}, photo ${k + 1}`} widths={[400, 800, 1600]} sizes="(max-width: 760px) 50vw, 420px" /></figure>
+        ))}
+      </template>
+    ))}
   </main>
+  <script>
+    import { mount } from '../map/globe.js';
+    mount(document.querySelector('.places'));
+  </script>
 </Base>

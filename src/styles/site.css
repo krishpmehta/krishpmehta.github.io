@@ -7,6 +7,7 @@
 @font-face { font-family: 'Old Standard TT'; src: url('../../node_modules/@fontsource/old-standard-tt/files/old-standard-tt-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: UnifrakturCook; src: url('../../node_modules/@fontsource/unifrakturcook/files/unifrakturcook-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Kalam'; src: url('../../node_modules/@fontsource/kalam/files/kalam-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Kalam'; src: url('../../node_modules/@fontsource/kalam/files/kalam-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: Gambarino; src: url('/fonts/gambarino.woff2') format('woff2'); font-display: swap; }
 :root {
   color-scheme: light;
