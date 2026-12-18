@@ -21,8 +21,10 @@ const grid = [1, 2, 3, 4, 5].map(k => `M0,${k * 30 - TOP}H360`).join('') + [1, 2
     {all.map((p, i) => <input class="pick" type="radio" name="place" id={p.id} checked={i === 0} aria-label={p.name} />)}
     <div class="board">
       <figure class="chart">
-        <svg viewBox={`0 0 360 ${ROWS}`} aria-hidden="true"><path class="grid" d={grid} /><path class="land" transform={`translate(0 ${-TOP})`} d={LAND} /></svg>
-        {all.map(p => <label for={p.id} class="pin" style={`left:${p.left}%;top:${p.top}%`} title={p.name}><span class="sr">{p.name}</span></label>)}
+        <div>
+          <svg viewBox={`0 0 360 ${ROWS}`} aria-hidden="true"><path class="grid" d={grid} /><path class="shore" transform={`translate(0 ${-TOP})`} d={LAND} /><path class="land" transform={`translate(0 ${-TOP})`} d={LAND} /></svg>
+          {all.map(p => <label for={p.id} class="pin" style={`left:${p.left}%;top:${p.top}%`} title={p.name}><span class="sr">{p.name}</span></label>)}
+        </div>
       </figure>
       {all.map(p => (
         <article class:list={['card', p.id]}>

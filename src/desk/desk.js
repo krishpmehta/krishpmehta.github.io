@@ -29,17 +29,19 @@ const item=(key,label,x,z,ry=0,ly=.9)=>{const g=new T.Group(),i=new T.Group();g.
 const board=mesh(slab(16.6,.36,8.4,.15),M('#ece5d6',.55),0,-.18,0);
 const outside=makeWindow({S,M,mesh,rb,tex,calm});
 
-/* ---- the map on the wall, right of the monitor: a pin for every place in src/content/places.yaml ---- */
-const MW=6.4,MH=MW*ROWS/360,wall=item('map','Map',6.6,-5.8,-.08,MH);
-const chart=tex(1800,720,(x,w,h)=>{x.fillStyle='#efe6d2';x.fillRect(0,0,w,h);x.save();x.scale(w/360,h/ROWS);x.strokeStyle='#19171433';x.lineWidth=.45;x.setLineDash([2,2]);x.beginPath();for(let k=1;k<6;k++){x.moveTo(0,k*30-TOP);x.lineTo(360,k*30-TOP);x.moveTo(k*60,0);x.lineTo(k*60,ROWS)}x.stroke();x.setLineDash([]);
- x.translate(0,-TOP);const p=new Path2D(LAND);x.fillStyle='#d8c9a6';x.fill(p);x.strokeStyle='#191714';x.lineWidth=.5;x.lineJoin='round';x.stroke(p);x.restore();
- x.fillStyle='#191714';x.font='italic 500 44px "Playfair Display Variable",serif';x.fillText('Where I’ve been',30,h-30)});
-const sheet=new T.Group();sheet.position.y=3.3;wall.add(sheet);
-mesh(rb(MW+.16,MH+.16,.05,.02),M('#e3d8bf',.9),0,0,0,sheet);
-const face_=mesh(new T.PlaneGeometry(MW,MH),M('#fff',.9,{map:chart}),0,0,.03,sheet);face_.castShadow=false;
-const nail=mesh(cy(.06,.06,.1,12),M('#8c8c93',.4),0,MH/2+.02,.06,sheet);nail.rotation.x=Math.PI/2;
+/* ---- the back wall, and the map hung on it right of the monitor: a pin for every place in src/content/places.yaml ---- */
+mesh(new T.PlaneGeometry(44,30),M('#4a3a36',.95),4,6,-6.9).castShadow=false;
+const MW=4.4,MH=MW*ROWS/360,wall=item('map','Map',8.4,-6.7,0,MH);
+const chart=tex(1800,720,(x,w,h)=>{x.fillStyle='#5d8fae';x.fillRect(0,0,w,h);x.save();x.scale(w/360,h/ROWS);x.strokeStyle='#fff6e240';x.lineWidth=.45;x.setLineDash([2,2]);x.beginPath();for(let k=1;k<6;k++){x.moveTo(0,k*30-TOP);x.lineTo(360,k*30-TOP);x.moveTo(k*60,0);x.lineTo(k*60,ROWS)}x.stroke();x.setLineDash([]);
+ x.translate(0,-TOP);const p=new Path2D(LAND);x.lineJoin='round';x.strokeStyle='#86b3cb';x.lineWidth=3;x.stroke(p);x.fillStyle='#93b06c';x.fill(p);x.strokeStyle='#191714';x.lineWidth=.5;x.stroke(p);x.restore()});
+const sheet=new T.Group();sheet.position.y=3.2;wall.add(sheet);
+mesh(rb(MW+.62,MH+.62,.12,.02),M('#5f4435',.6),0,0,-.04,sheet);
+mesh(rb(MW+.3,MH+.3,.04,.02),M('#efe6d2',.9),0,0,.04,sheet);
+const face_=mesh(new T.PlaneGeometry(MW,MH),M('#fff',.9,{map:chart}),0,0,.065,sheet);face_.castShadow=false;
+const NY=MH/2+.85,nail=mesh(cy(.05,.05,.24,12),M('#8c8c93',.4),0,NY,-.02,sheet);nail.rotation.x=Math.PI/2;
+[-1,1].forEach(s=>{const k=mesh(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(s*MW*.36,MH/2+.24,-.06),new T.Vector3(0,NY,-.06)),1,.012,5),M('#2b2b31',.5),0,0,0,sheet);k.castShadow=false});
 const pinM=M('#b3261e',.35),needM=M('#c9c9cf',.3);
-(D.pins??[]).forEach(({lat,lon})=>{const [u,v]=onMap(lat,lon),x=(u-.5)*MW,y=(.5-v)*MH;const nd=mesh(cy(.012,.012,.16,6),needM,x,y,.1,sheet);nd.rotation.x=Math.PI/2;nd.castShadow=false;mesh(new T.SphereGeometry(.1,16,12),pinM,x,y,.2,sheet)});
+(D.pins??[]).forEach(({lat,lon})=>{const [u,v]=onMap(lat,lon),x=(u-.5)*MW,y=(.5-v)*MH;const nd=mesh(cy(.012,.012,.16,6),needM,x,y,.13,sheet);nd.rotation.x=Math.PI/2;nd.castShadow=false;mesh(new T.SphereGeometry(.065,16,12),pinM,x,y,.2,sheet)});
 
 /* ---- taskbar icons ---- */
 const gh=new Path2D('M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z');
@@ -249,7 +251,7 @@ const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=(ms-t0)/1000,dt=Math
  led.visible=Math.sin(t*9)+Math.sin(t*23)>-.3;const jam=hov===items.music,beat=jam&&!calm;spk.scale.setScalar(1+(beat?Math.abs(Math.sin(t*6.5))*.02:0));bars.forEach((b,n)=>{b.visible=jam;b.scale.y=calm?.5:.2+.8*Math.abs(Math.sin(t*(3+n%4)+n*1.3))});
  let halo=0;for(const k of ['paper','projects','cv','music','iris','map']){const o=items[k],nudge=hint(k,t),up=hov===o&&!foc?.14:nudge*.22;halo=Math.max(halo,nudge);o.v+=((up-o.h)*90-o.v*9)*dt;o.h+=o.v*dt;o.i.position.y=Math.max(0,o.h);if(nudge!==o.n&&o!==was){o.n=nudge;hot(o.g,nudge*.94)}}
  tp.copy(seat);tl.copy(look);
- if(foc==='map'){tp.set(3.6,4.6,2.2);tl.set(6.6,3.3,-5.8)}else if(foc==='projects'||foc==='photos'){const z=cam.aspect<.9?12.2:8.6/Math.min(1.4,cam.aspect);tp.set(.2,3.7,-2.6+z);tl.set(.2,2.85,-2.6)}else if(foc){items[foc].g.getWorldPosition(q);tl.lerp(q,.6);tp.lerp(q,.28)}else if(!calm&&!phone){tp.x+=ptr.x*.5;tp.y+=ptr.y*.2;tl.x+=ptr.x*.7;tl.y+=ptr.y*.25}
+ if(foc==='map'){tp.set(3.6,4.6,2.2);tl.set(8.4,3.2,-6.7)}else if(foc==='projects'||foc==='photos'){const z=cam.aspect<.9?12.2:8.6/Math.min(1.4,cam.aspect);tp.set(.2,3.7,-2.6+z);tl.set(.2,2.85,-2.6)}else if(foc){items[foc].g.getWorldPosition(q);tl.lerp(q,.6);tp.lerp(q,.28)}else if(!calm&&!phone){tp.x+=ptr.x*.5;tp.y+=ptr.y*.2;tl.x+=ptr.x*.7;tl.y+=ptr.y*.25}
  const e=calm?1:1-Math.exp(-dt*3.4);P.lerp(tp,e);L.lerp(tl,e);cam.position.copy(P);cam.lookAt(L);cam.updateMatrixWorld();outside.set(t,dt,lampI,cam,seat);
  dockTick(dt);{const v=new T.Vector3();let a=1e9,b=1e9,c2=-1e9,d=-1e9;for(const x of [-1.2,1.2])for(const y of [.08,.88])for(const z of [-.45,.45]){items.music.g.localToWorld(v.set(x,y,z)).project(cam);const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;a=Math.min(a,X);b=Math.min(b,Y);c2=Math.max(c2,X);d=Math.max(d,Y)}spkA.style.cssText=`left:${a}px;top:${b}px;width:${c2-a}px;height:${d-b}px;visibility:${foc?'hidden':'visible'}`}
  const s=stamp(t);if(s!==prev){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;ink.render(cam,lampI,now,irI,halo,outside)}else drew=false};
