@@ -1,9 +1,10 @@
 ---
 // A sheet of the newspaper. On the desk only what is inside <main> is used.
 import Base from './Base.astro';
+import Back from '../components/Back.astro';
 import '../styles/paper.css';
 ---
 <Base {...Astro.props}>
-  <a class="desk" href="/">Back to the desk</a>
+  <Back />
   <main class="np"><slot /></main>
 </Base>

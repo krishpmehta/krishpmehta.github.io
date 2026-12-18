@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import Back from '../components/Back.astro';
 import '../styles/paper.css';
 ---
 <Base title="Résumé" description="The résumé of Krish Mehta, mechatronics student at KIT.">
-  <p class="desk"><a href="/">Back to the desk</a><a href="/resume/Krish-Mehta-Resume.pdf">Open the PDF</a></p>
+  <Back extra={['Open the PDF', '/resume/Krish-Mehta-Resume.pdf']} />
   <main class="sheet"><h1 class="sr">Résumé</h1><img src="/resume/page-1.svg" width="612" height="792" alt="Krish's résumé. The PDF has the same text."></main>
 </Base>

@@ -27,10 +27,9 @@ export const makeViews = ({ calm, onChange }) => {
     if (push) history.pushState(null, '', url);
     if (fresh) { now = k; onChange(k); }
     try {
-      const [doc] = await Promise.all([k === 'projects' ? null : get(url), fresh && !d.open && !calm ? new Promise(r => setTimeout(r, k === 'projects' || k === 'photos' ? 400 : 200)) : 0]);
+      const doc = k === 'projects' ? null : await get(url); // the sheet rises while the camera leans in
       if (mine !== turn) return;
       d.dataset.k = k; d.setAttribute('aria-label', v.title ?? 'The Dispatch'); box.className = 'in'; title.textContent = v.title ?? ''; link.textContent = v.link?.[0] ?? ''; if (v.link) link.href = v.link[1]; else link.removeAttribute('href');
-      shut.textContent = k === 'paper' ? 'Put it down' : 'Close';
       if (doc) { box.replaceChildren(document.importNode(doc.querySelector('main'), true)); document.title = doc.title; }
       else { box.innerHTML = `<iframe title="Krish's projects" src="${v.link[1]}"></iframe>`; const f = box.firstChild; f.onload = () => { try { const s = f.contentDocument.createElement('style'); s.textContent = 'html{scrollbar-width:thin;scrollbar-color:#4a4a4e #0000}'; f.contentDocument.head.append(s); } catch {} }; document.title = 'Projects – ' + home; }
       const up = d.open; d.classList.remove('off'); if (!up) d.showModal();
@@ -63,5 +62,5 @@ export const makeViews = ({ calm, onChange }) => {
     }
   };
   addEventListener('popstate', () => { const k = kindOf(location.pathname); if (k) show(location.pathname, false); else hide(false); });
-  return { is: k => k in KIND, open: k => show(KIND[k].at, true), close: () => hide(true), get shown() { return d.open; }, warm: () => ['paper', 'cv'].forEach(k => get(KIND[k].at).catch(() => pages.delete(KIND[k].at))) };
+  return { is: k => k in KIND, open: k => show(KIND[k].at, true), close: () => hide(true), get shown() { return d.open; }, warm: () => ['paper', 'cv', 'photos'].forEach(k => get(KIND[k].at).catch(() => pages.delete(KIND[k].at))) };
 };

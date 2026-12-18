@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeViews} from './views.js';
 import {makeWindow} from './window.js';
 import {makePen,slab} from './pen.js';
@@ -8,7 +9,8 @@ import {levelBox,mxMaster} from './things.js';
 const D=JSON.parse(document.querySelector('#data').textContent),verbs=D.sentences;
 const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let R;try{R=new T.WebGLRenderer({canvas:$('#c'),antialias:false,powerPreference:'high-performance'})}catch(e){document.body.classList.add('plain');throw e}
-R.setPixelRatio(Math.min(2,devicePixelRatio*1.6));
+/* pixels drawn per CSS pixel: a little over one for clean lines, fewer on phones and big screens, fewer still on a slow machine */
+let cut=1;const sharp=(w,h)=>Math.max(1,Math.min(w<=760?1.5:2,devicePixelRatio*1.6,Math.sqrt(3.5e6/(w*h)))*cut);
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;
 const S=new T.Scene();S.background=new T.Color('#0d0a08');S.fog=new T.Fog('#0d0a08',14,34);
 const cam=new T.PerspectiveCamera(50,1,.4,60);
@@ -19,7 +21,7 @@ const mesh=(g,m,x=0,y=0,z=0,p=S)=>{const k=new T.Mesh(g,m.isMaterial?m:M(m));k.p
 const rb=(w,h,d,r=.04)=>r<.1?new T.BoxGeometry(w,h,d):new RoundedBoxGeometry(w,h,d,4,Math.min(r,h/2.01,w/2.01,d/2.01));
 const cy=(a,b,h,n=40)=>new T.CylinderGeometry(a,b,h,n);
 const redraw=[];
-const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c),x=c.getContext('2d');t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.draw=()=>{x.clearRect(0,0,w,h);draw(x,w,h);t.needsUpdate=true};t.draw();redraw.push(t);return t};
+const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new T.CanvasTexture(c),x=c.getContext('2d');t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.draw=()=>{x.clearRect(0,0,w,h);draw(x,w,h);t.needsUpdate=true};redraw.push(t);return t}; // drawn once the fonts are in
 const flat=(w,d,t,x,y,z,p,o={})=>{const k=mesh(new T.PlaneGeometry(w,d),M('#fff',.9,{map:t,...o}),x,y,z,p);k.rotation.x=-Math.PI/2;k.castShadow=false;return k};
 const items={},hit=[];
 const item=(key,label,x,z,ry=0,ly=.9)=>{const g=new T.Group(),i=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;g.add(i);S.add(g);items[key]={key,label,g,i,h:0,v:0,ly};hit.push(g);g.userData.key=key;return i};
@@ -129,8 +131,11 @@ const ones=s=>s.split(',').flatMap(k=>[k,1]),three=['_',.4,'',1,'',1,'',1];
 const rows=[['ESC',1,'_',1,...ones('F1,F2,F3,F4'),'_',.5,...ones('F5,F6,F7,F8'),'_',.5,...ones('F9,F10,F11,F12'),...three],['^',1,...ones('1,2,3,4,5,6,7,8,9,0,ß,´'),'BACKSPACE',2,...three],['TAB',1.5,...ones('Q,W,E,R,T,Z,U,I,O,P,Ü,+'),'ENTER',1.5,...three],['CAPSLOCK',1.75,...ones('A,S,D,F,G,H,J,K,L,Ö,Ä,#'),'ENTER',1.25],['SHIFT',1.25,...ones('<,Y,X,C,V,B,N,M'),',',1,'.',1,'-',1,'SHIFT',2.75,'_',1.4,'ARROWUP',1],['CONTROL',1.25,'',1.25,'ALT',1.25,' ',6.25,'',1.25,'',1.25,'',1.25,'CONTROL',1.25,'_',.4,...ones('ARROWLEFT,ARROWDOWN,ARROWRIGHT')]];
 const labels=[...new Set(rows.flat().filter(k=>typeof k==='string'&&k.trim()&&k!=='_'&&k.length<4))];
 const atlas=tex(1024,512,(x,w,h)=>{x.fillStyle='#29292e';x.fillRect(0,0,w,h);x.fillStyle='#f1f1f4';x.font='600 34px "Geist Variable",sans-serif';x.textAlign='center';labels.forEach((l,i)=>x.fillText(l,(i%16)*64+32,(i/16|0)*64+44))});
-const km=M('#fff',.6,{map:atlas}),keys={},all=[],U=.189;
-rows.forEach((r,ri)=>{let x=-1.74;for(let i=0;i<r.length;i+=2){const l=r[i],w=r[i+1]*U;if(l!=='_'){const g=new T.BoxGeometry(w-.025,.12,.165),uv=g.attributes.uv,p=g.attributes.position,n=labels.indexOf(l);for(let v=0;v<24;v++){if(p.getY(v)>0){p.setX(v,p.getX(v)*(1-.03/w));p.setZ(v,p.getZ(v)*.84)}if(v>7&&v<12&&n>=0&&r[i+1]===1)uv.setXY(v,((n%16)+uv.getX(v))/16,1-((n/16|0)+1-uv.getY(v))/8);else uv.setXY(v,.99,.01)}g.computeVertexNormals();const k=mesh(g,km,x+w/2,.17,-.56+ri*.2+(ri?.04:0),kb);k.t=0;all.push(k);(keys[l]??=[]).push(k)}x+=w}});
+const km=M('#fff',.6,{map:atlas}),keys={},all=[],U=.189,caps=[];
+rows.forEach((r,ri)=>{let x=-1.74;for(let i=0;i<r.length;i+=2){const l=r[i],w=r[i+1]*U;if(l!=='_'){const g=new T.BoxGeometry(w-.025,.12,.165),uv=g.attributes.uv,p=g.attributes.position,n=labels.indexOf(l);for(let v=0;v<24;v++){if(p.getY(v)>0){p.setX(v,p.getX(v)*(1-.03/w));p.setZ(v,p.getZ(v)*.84)}if(v>7&&v<12&&n>=0&&r[i+1]===1)uv.setXY(v,((n%16)+uv.getX(v))/16,1-((n/16|0)+1-uv.getY(v))/8);else uv.setXY(v,.99,.01)}g.computeVertexNormals();g.translate(x+w/2,.17,-.56+ri*.2+(ri?.04:0));g.setAttribute('kid',new T.Float32BufferAttribute(new Float32Array(24).fill(all.length+1),1));const k={t:0,y:.17,at:caps.length*24};caps.push(g);all.push(k);(keys[l]??=[]).push(k)}x+=w}});
+/* every key is in one mesh, drawn once instead of ninety times; a key goes down by moving its own corners */
+const cap=mesh(mergeGeometries(caps),km,0,0,0,kb);cap.userData.id=700;const capY=cap.geometry.attributes.position.array.filter((_,i)=>i%3===1);
+const keyTick=dt=>{const a=cap.geometry.attributes.position;let moved=false;for(const k of all){if(!k.t&&k.y===.17)continue;k.t=Math.max(0,k.t-dt*7);const y=.17-.06*Math.sin(Math.min(1,k.t)*Math.PI/2);if(y===k.y)continue;k.y=y;moved=true;for(let v=k.at;v<k.at+24;v++)a.array[v*3+1]=capY[v]+y-.17}if(moved)a.needsUpdate=true};
 const press=c=>{const a=keys[c.toUpperCase()];if(a)a[0].t=1};
 kb.userData.key='keys';items.keys={key:'keys',label:'Type',g:kb,ly:.55};hit.push(kb);
 
@@ -167,7 +172,7 @@ const ink=makePen(R,S,spot,fill),red=[];
 /* ---- camera and layout ---- */
 const seat=new T.Vector3(),look=new T.Vector3(),P=new T.Vector3(),L=new T.Vector3(),tp=new T.Vector3(),tl=new T.Vector3(),ptr=new T.Vector2(),q=new T.Vector3();
 let hov=null,W,H,first=true;
-const size=()=>{W=innerWidth;H=innerHeight;R.setSize(W,H,false);ink.size(W,H,W<=760);cam.aspect=W/H;const tall=cam.aspect<.9;if(phone!==(W<=760)){phone=W<=760;[IC,PITCH,DY]=phone?[158,206,572]:[84,118,622];scr.draw()}
+const size=()=>{W=innerWidth;H=innerHeight;R.setPixelRatio(sharp(W,H));R.setSize(W,H,false);{const n=W<=760?1024:2048;if(spot.shadow.mapSize.x!==n){spot.shadow.mapSize.set(n,n);spot.shadow.map?.dispose();spot.shadow.map=null}}ink.size(W,H,W<=760);cam.aspect=W/H;const tall=cam.aspect<.9;if(phone!==(W<=760)){phone=W<=760;[IC,PITCH,DY]=phone?[158,206,572]:[84,118,622];scr.draw()}
  cam.fov=T.MathUtils.clamp(T.MathUtils.radToDeg(2*Math.atan((tall?.42:.82)/cam.aspect)),52,tall?84:72);cam.updateProjectionMatrix();
  seat.set(0,tall?8:6.5,tall?9.4:7.3);look.set(0,tall?.1:1.2,tall?1.05:-.85);kb.position.x=tall?-.55:-.35;kb.position.z=tall?1.35:1.05;board.scale.z=tall?1.7:1;board.position.z=tall?2.94:0;
  items.paper.g.position.set(tall?-.92:-4.12,0,tall?5.35:1.45);items.paper.g.scale.setScalar(tall?.96:.94);items.paper.g.rotation.y=tall?.1:.2;items.cv.g.position.set(tall?1.82:2.45,0,tall?5.4:1.45);items.cv.g.scale.setScalar(tall?1.2:1);items.projects.g.position.set(tall?2.9:3.5,0,tall?-.4:-.75);pad.position.set(tall?2.2:4.65,0,tall?1.55:1.5);pad.children[0].visible=!tall;stick(phone);outside.place(tall,8-16*Math.tan(.757-T.MathUtils.degToRad(cam.fov)/2));
@@ -202,7 +207,7 @@ dock.addEventListener('click',e=>{if(e.isTrusted&&performance.now()<mute){e.prev
 const dockTick=dt=>{let mx=null;if(!foc&&(tx||inside&&!phone)){ray.setFromCamera(ptr,cam);const h=ray.intersectObject(sm)[0];if(h){const X=h.uv.x*1640,Y=(1-h.uv.y)*700,n=dockNow();if(Y>DY-IC*(tx?2.4:hi>=0?1.15:.7)&&X>n[0].x-IC*.9&&X<n[n.length-1].x+IC*.9)mx=X}}
  const n=dockNow();let want=kf;if(mx!==null)want=n.reduce((b,p,i)=>Math.abs(p.x-mx)<Math.abs(n[b].x-mx)?i:b,0);let dirty=want!==hi;hi=want;
  ds.forEach((d,i)=>{const at=mx!==null?mx:kf>=0?DX(kf):null,to=at===null?1:1+(phone?.36:.62)*Math.cos(Math.min(1,Math.abs(at-DX(i))/(PITCH*2.3))*Math.PI/2)**2,p=d.s;d.s+=(to-d.s)*(calm?1:1-Math.exp(-dt*16));if(Math.abs(d.s-to)<.003)d.s=to;if(Math.abs(d.s-(d.w??1))>.006||d.s===to&&d.w!==d.s&&Math.abs(d.s-(d.w??1))>.001){d.w=d.s;dirty=true}if(d.b>0){d.b=Math.max(0,d.b-dt*1.1);dirty=true}});if(dirty)scr.draw('bar');
- const v=new T.Vector3(),pos=(X,Y)=>{dockAt(X,Y,v).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]};dockNow().forEach((p,i)=>{const g=(PITCH-IC)/2,r=p.s*IC/2,l=pos(p.x-r-g,p.y),q_=pos(p.x+r+g,p.y),top=pos(p.x,p.y-r-g),bot=pos(p.x,DY+IC/2+g),a=dock.children[i];a.style.width=q_[0]-l[0]+'px';a.style.height=bot[1]-top[1]+'px';a.style.transform=`translate(${l[0]}px,${top[1]}px)`})};
+ const v=new T.Vector3(),pos=(X,Y)=>{dockAt(X,Y,v).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H]};dockNow().forEach((p,i)=>{const g=(PITCH-IC)/2,r=p.s*IC/2,l=pos(p.x-r-g,p.y),q_=pos(p.x+r+g,p.y),top=pos(p.x,p.y-r-g),bot=pos(p.x,DY+IC/2+g),a=dock.children[i],s=`width:${q_[0]-l[0]}px;height:${bot[1]-top[1]}px;transform:translate(${l[0]}px,${top[1]}px)`;if(a.k!==s){a.k=s;a.style.cssText=s}})};
 
 /* ---- the monitor types, the keyboard follows ---- */
 let vi=0,ci=line.length,dir=-1,wait=2.6,quick=false;
@@ -218,28 +223,30 @@ const wireTick=dt=>{layRibs();if(hi!==lit){lit=hi;if(hi>=0&&!sig[hi])fire(hi,1.4
 /* on a phone nothing can be pointed at, so every few seconds the four things that open rise and glow, one after the other, each until it has been opened */
 const TAP={paper:0,cv:.3,projects:.9,music:1.5},hint=(k,t)=>{if(!phone||opened.has(k)||foc||!(k in TAP)||t<1.5)return 0;const u=(t-1.5-TAP[k])%5;return calm?.8:u>0&&u<2.2?+(Math.sin(u/2.2*Math.PI)**.7).toFixed(2):0};
 
-/* a frame is drawn only when something on it has changed */
-let prev='';const stamp=t=>[cam.matrixWorld.elements.map(v=>v.toFixed(4)),W,H,R.getPixelRatio(),lampI.toFixed(3),irI.toFixed(3),now.getHex(),led.visible,warmth,redraw.reduce((a,x)=>a+x.version,0),all.reduce((a,k)=>a+k.position.y,0).toFixed(3),Object.values(items).map(o=>(o.h||0).toFixed(3)),ribs.map(m=>m.visible?m.geometry.drawRange.start+m.geometry.drawRange.count:''),hov===items.music?t:0,calm?0:Math.floor(t*(outside.busy?24:12))].join();
+/* a frame is drawn only when something on it has changed: what the visitor moves at once, the rest (typing, the keys, the LED, the sky) at most 30 times a second */
+let prev='',hush='',at=0;const stamp=t=>[cam.matrixWorld.elements.map(v=>v.toFixed(4)),W,H,R.getPixelRatio(),lampI.toFixed(3),irI.toFixed(3),now.getHex(),warmth,bar.t.version,Object.values(items).map(o=>(o.h||0).toFixed(3)),ribs.map(m=>m.visible?m.geometry.drawRange.start+m.geometry.drawRange.count:''),hov===items.music?t:0].join();
+const quiet=t=>[led.visible,redraw.reduce((a,x)=>a+x.version,0),all.reduce((a,k)=>a+k.y,0).toFixed(3),calm?0:Math.floor(t*(outside.busy?24:12))].join();
 /* a slow machine gets fewer pixels */
-let slow=[],cuts=0;const pace=dt=>{if(cuts>2||document.hidden)return;slow.push(dt);if(slow.length<40)return;const m=slow.sort((a,b)=>a-b)[20];slow=[];if(m>.024){cuts++;R.setPixelRatio(Math.max(1,R.getPixelRatio()*.8));size()}else cuts=9};
+/* fast: the screen's own frame time, learnt from frames with nothing drawn before them, so a screen held at 30 Hz is not taken for a slow machine */
+let slow=[],cuts=0,fast=1,idle=0;const pace=dt=>{if(cuts>2||document.hidden)return;slow.push(dt);if(slow.length<30)return;const m=slow.sort((a,b)=>a-b)[15];slow=[];if(m>Math.max(.024,fast*1.45)){cuts++;cut*=.8;size()}else cuts=9};
 
 /* ---- loop ---- */
-const glowC=new T.Color();let ready=false,last=0,lampI=0,t0=null,blink=0,irI=0,drew=false;const black=new T.Color('#000'),base=new T.Color('#a89c90'),now=new T.Color('#ff7a2e');
-const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=(ms-t0)/1000,dt=Math.min(.1,(ms-last)/1000);last=ms;
+const glowC=new T.Color();let ready=false,warm=false,last=0,lampI=0,t0=null,blink=0,irI=0,drew=false;const black=new T.Color('#000'),base=new T.Color('#a89c90'),now=new T.Color('#ff7a2e');
+const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=(ms-t0)/1000,dt=Math.min(.1,(ms-last)/1000);last=ms;if(idle>1&&dt>.004)fast=Math.min(fast,dt);
  lampI+=((lampOn&&ready?1:0)-lampI)*(1-Math.exp(-dt*9));const on=hues[hue];irI+=((on?1:0)-irI)*(1-Math.exp(-dt*6));if(on)now.lerp(black.set(on),1-Math.exp(-dt*6));
  spot.intensity=150*lampI;note.material.color.setScalar(.22+.74*lampI);bulb.material.color.set(lampI>.5?'#fff6e0':'#5b5048');fill.intensity=.15+.55*lampI;hemi.intensity=.3+.12*lampI+(foc==='monitor'?.15:.45)*irI;hemi.color.copy(base).lerp(now,irI*.75);
  irL.color.copy(now);irL.intensity=46*irI;face.emissive.copy(now).multiplyScalar(irI*1.1);core.emissive.copy(now).multiplyScalar(irI*1.8);
  monL.color.lerp(glowC.set(GOLD),.05);monL.intensity+=(3-monL.intensity)*.08;
  if(!calm){if(!foc)type(dt);wireTick(dt);const b=Math.floor(t*1.8)%2;if(b!==blink){blink=b;caret=b;if(wait>.1&&!foc)scr.draw('words')}}
 
- all.forEach(k=>{k.t=Math.max(0,k.t-dt*7);k.position.y=.17-.06*Math.sin(Math.min(1,k.t)*Math.PI/2)});
+ keyTick(dt);
  led.visible=Math.sin(t*9)+Math.sin(t*23)>-.3;const jam=hov===items.music,beat=jam&&!calm;spk.scale.setScalar(1+(beat?Math.abs(Math.sin(t*6.5))*.02:0));bars.forEach((b,n)=>{b.visible=jam;b.scale.y=calm?.5:.2+.8*Math.abs(Math.sin(t*(3+n%4)+n*1.3))});
  let halo=0;for(const k of ['paper','projects','cv','music','iris']){const o=items[k],nudge=hint(k,t),up=hov===o&&!foc?.14:nudge*.22;halo=Math.max(halo,nudge);o.v+=((up-o.h)*90-o.v*9)*dt;o.h+=o.v*dt;o.i.position.y=Math.max(0,o.h);if(nudge!==o.n&&o!==was){o.n=nudge;hot(o.g,nudge*.94)}}
  tp.copy(seat);tl.copy(look);
  if(foc==='projects'||foc==='photos'){const z=cam.aspect<.9?12.2:8.6/Math.min(1.4,cam.aspect);tp.set(.2,3.7,-2.6+z);tl.set(.2,2.85,-2.6)}else if(foc){items[foc].g.getWorldPosition(q);tl.lerp(q,.6);tp.lerp(q,.28)}else if(!calm&&!phone){tp.x+=ptr.x*.5;tp.y+=ptr.y*.2;tl.x+=ptr.x*.7;tl.y+=ptr.y*.25}
  const e=calm?1:1-Math.exp(-dt*3.4);P.lerp(tp,e);L.lerp(tl,e);cam.position.copy(P);cam.lookAt(L);cam.updateMatrixWorld();outside.set(t,dt,lampI,cam,seat);
- dockTick(dt);{const v=new T.Vector3();let a=1e9,b=1e9,c2=-1e9,d=-1e9;for(const x of [-1.2,1.2])for(const y of [.08,.88])for(const z of [-.45,.45]){items.music.g.localToWorld(v.set(x,y,z)).project(cam);const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;a=Math.min(a,X);b=Math.min(b,Y);c2=Math.max(c2,X);d=Math.max(d,Y)}spkA.style.cssText=`left:${a}px;top:${b}px;width:${c2-a}px;height:${d-b}px;visibility:${foc?'hidden':'visible'}`}
- const s=stamp(t);if(s!==prev){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;ink.render(cam,lampI,now,irI,halo,outside)}else drew=false};
-requestAnimationFrame(tick);
+ dockTick(dt);{const v=new T.Vector3();let a=1e9,b=1e9,c2=-1e9,d=-1e9;for(const x of [-1.2,1.2])for(const y of [.08,.88])for(const z of [-.45,.45]){items.music.g.localToWorld(v.set(x,y,z)).project(cam);const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;a=Math.min(a,X);b=Math.min(b,Y);c2=Math.max(c2,X);d=Math.max(d,Y)}const s=`left:${a}px;top:${b}px;width:${c2-a}px;height:${d-b}px;visibility:${foc?'hidden':'visible'}`;if(spkA.k!==s){spkA.k=s;spkA.style.cssText=s}}
+ if(!warm){idle++;return}const s=stamp(t),z=quiet(t);if(s!==prev||z!==hush&&ms-at>28){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;hush=z;at=ms;idle=0;ink.render(cam,lampI,now,irI,halo,outside)}else{drew=false;idle++}};
+const shaders=ink.warm(cam).then(()=>warm=true);requestAnimationFrame(tick);
 const fonts=['600 40px "Geist Variable"','400 40px Gambarino','900 40px "Playfair Display Variable"','700 40px UnifrakturCook','400 20px "Old Standard TT"','400 40px "Kalam"'].map(f=>document.fonts.load(f));
-Promise.race([Promise.allSettled(fonts),new Promise(r=>setTimeout(r,2500))]).then(()=>{redraw.forEach(x=>x.draw());scr.draw();$('#c').classList.add('on');if(calm){ready=true;lampI=1}else setTimeout(()=>ready=true,350);setTimeout(view.warm,1500)});Promise.allSettled(fonts).then(()=>redraw.forEach(x=>x.draw()));
+const got=Promise.allSettled(fonts);let early=false;Promise.all([Promise.race([got.then(()=>early=true),new Promise(r=>setTimeout(r,2500))]),shaders]).then(()=>{redraw.forEach(x=>x.draw());scr.draw();$('#c').classList.add('on');if(calm){ready=true;lampI=1}else setTimeout(()=>ready=true,350);setTimeout(view.warm,600)});got.then(()=>{if(!early)redraw.forEach(x=>x.draw())}); // fonts that came late: draw again

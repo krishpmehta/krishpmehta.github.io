@@ -1,0 +1,6 @@
+---
+// The way back, the same on every page as on the desk: one pill at the foot, with any second link first.
+interface Props { extra?: [string, string]; light?: boolean }
+const { extra, light = false } = Astro.props;
+---
+<nav class:list={['back', { light }]} aria-label="Back">{extra && <a href={extra[1]}>{extra[0]}</a>}<a href="/">Back to the desk</a></nav>

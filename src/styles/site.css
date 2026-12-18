@@ -22,14 +22,16 @@ button { border: 0; background: none; padding: 0; font: inherit; color: inherit;
 .sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 ::selection { background: #f0c987; color: #191714; }
 /* a page opened by its own address: the sheet lies in the dark room */
-.page { padding: 0 max(16px, 3vw) 64px; }
+.page { padding: 24px max(16px, 3vw) 96px; }
 .page > main { max-width: 1060px; margin: 0 auto; box-shadow: 0 30px 80px #000; }
-.desk { display: flex; justify-content: space-between; gap: 16px; max-width: 1060px; min-height: 60px; align-items: center; margin: 0 auto; color: var(--cream); font: 19px/1.2 var(--sign); text-decoration: none; }
-.desk a { text-decoration: none; padding: 12px 0; }
-.desk:hover:not(p), .desk a:hover { color: var(--gold); }
 .sheet { background: #fff; }
 .page > .sheet { max-width: 900px; }
-.page > .desk:has(+ .sheet) { max-width: 900px; }
 .sheet img { display: block; background: #fff; width: 100%; height: auto; aspect-ratio: 612/792; }
-@media (max-width: 760px) { .page { padding: 0 0 32px; } .desk { padding: 0 18px; } }
+/* the way back: one pill at the foot of every page, the same as on the desk */
+.back { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 1; display: flex; border-radius: 99px; overflow: hidden; background: #191714; color: var(--cream); font: 19px/1 var(--sign); box-shadow: 0 4px 18px #0007; }
+.back a { display: flex; align-items: center; min-height: 46px; padding: 0 24px; white-space: nowrap; text-decoration: none; transition: background .15s; }
+.back a + a { border-left: 1px solid #fff3; } .back :focus-visible { outline-offset: -5px; border-radius: 99px; }
+.back.light { background: var(--cream); color: #191714; } .back.light a + a { border-color: #0003; }
+@media (hover: hover) { .back a:hover { background: #fff2; } .back.light a:hover { background: #0001; } }
+@media (max-width: 760px) { .page { padding: 0 0 88px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

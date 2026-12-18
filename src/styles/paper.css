@@ -3,14 +3,14 @@
 .mast { text-align: center; border-bottom: 4px double; }
 .mast h1, .mast > a { display: block; margin: 0; font: 700 clamp(46px, 11cqw, 112px)/1 var(--black); text-decoration: none; }
 .mast.small > a { font-size: clamp(34px, 5cqw, 52px); }
-.mast > a:hover { color: var(--red); }
+@media (hover: hover) { .mast > a:hover { color: var(--red); } }
 .mast p { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 16px; margin: 14px 0 3px; padding: 5px 0 4px; border-top: 1px solid; font-size: 16px; font-style: italic; }
 .mast p b { font: italic 500 clamp(17px, 2.2cqw, 20px)/1.2 var(--head); }
 .mast p span { text-align: left; } .mast p span:last-child { text-align: right; }
 .mast.small { padding-bottom: 10px; }
 .head { margin: 0; font: 900 clamp(36px, 6.6cqw, 68px)/1.02 var(--head); letter-spacing: -.012em; text-wrap: balance; }
 .head a { text-decoration: none; }
-.head a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .08em; }
+@media (hover: hover) { .head a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .08em; } }
 .deck { margin: 14px 0 20px; max-width: 34em; font: italic 500 clamp(19px, 2.4cqw, 23px)/1.32 var(--head); text-wrap: pretty; }
 .prose { hyphens: auto; overflow-wrap: break-word; hanging-punctuation: first last; }
 .prose > * { margin: 0; }
@@ -33,7 +33,7 @@
 .entries p { margin: 5px 0 7px; font: italic 500 18px/1.4 var(--head); }
 .entries small { font-size: 16px; color: #5c564c; }
 .entries a:first-child h2 { font-size: clamp(36px, 6.2cqw, 56px); line-height: 1.02; font-weight: 900; letter-spacing: -.014em; } .entries a:first-child p { margin: 9px 0 10px; font-size: clamp(19px, 2.3cqw, 22px); }
-.entries a:hover h2 { color: var(--red); }
+@media (hover: hover) { .entries a:hover h2 { color: var(--red); } }
 /* three boxes, ruled off from each other and from the entries */
 aside { display: flex; flex-direction: column; border-left: 1px solid #1917148c; font-size: 16.5px; line-height: 1.42; }
 aside section { padding: 18px 0 18px 24px; } aside section + section { border-top: 1px solid #1917148c; }

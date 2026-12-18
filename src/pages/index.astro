@@ -28,7 +28,7 @@ const data = { sentences: s.sentences, email: s.email, links };
   <a id="spk" href={s.links.spotify} target="_blank" rel="noopener" aria-label="My music on Spotify"></a>
   <nav id="dock" aria-label="Links"></nav>
   <div id="toast" role="status"></div>
-  <dialog id="view"><header><b></b><a target="_blank" rel="noopener"></a><button type="button">Close</button></header><div class="in"></div></dialog>
+  <dialog id="view"><header><b></b><a target="_blank" rel="noopener"></a><button type="button">Back to the desk</button></header><div class="in"></div></dialog>
   <script type="application/json" id="data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
   <script>import '../desk/desk.js';</script>
 </Base>
