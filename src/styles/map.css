@@ -1,0 +1,43 @@
+/* the globe, close up, alone in the dark room; a pin opens a gallery of its photos */
+.places { position: relative; box-sizing: border-box; display: flex; flex-direction: column; min-height: calc(100dvh - 120px); padding: 18px clamp(16px, 3vw, 36px) 72px; background: var(--room); color: var(--cream); overflow: hidden; }
+.in > .places { min-height: 100%; }
+.places h1 { position: absolute; z-index: 1; margin: 0; font: italic 500 28px/1.15 var(--head); transition: opacity .3s; pointer-events: none; }
+.places.open h1 { opacity: 0; }
+/* the globe takes all the room there is, as large a circle as fits */
+.places .stage { position: relative; flex: 1 1 0; display: grid; place-items: center; min-height: 260px; container-type: size; }
+/* the lamp's warm light falls on it from the upper left */
+.places .globe { width: min(100cqw, 100cqh); aspect-ratio: 1; background: radial-gradient(closest-side at 46% 46%, #f0a63c2e, #f0a63c0d 70%, #0000); transition: filter .5s, scale .6s cubic-bezier(.23,1,.32,1), opacity .5s; }
+.places.open .globe { filter: blur(5px) brightness(.35); scale: .86; }
+.places .globe canvas { display: block; width: 100%; height: 100%; border-radius: 50%; touch-action: none; cursor: grab; outline: 0; }
+.places .globe canvas.pin { cursor: pointer; } .places .globe canvas.grab { cursor: grabbing; }
+.places .globe canvas:focus-visible { box-shadow: 0 0 0 3px #f0a63c; }
+.places .go { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the name of the pin you point at, on a paper tag */
+.places .tag { position: absolute; left: 0; top: 0; z-index: 1; margin: -50px 0 0; padding: 3px 10px 2px; transform: translateX(-50%); background: var(--cream); color: #22304f; border: 2px solid var(--ink); border-radius: 4px; font: 700 18px/1.2 Kalam, cursive; white-space: nowrap; pointer-events: none; box-shadow: 3px 4px 0 #0008; }
+.places .tag[hidden] { display: none; }
+/* the tip: a small sticky note, gone once you've had a go */
+.places .tip { position: absolute; left: 0; bottom: 0; margin: 0; padding: 9px 14px 12px; background: #f0da92; color: #22304f; font: 16px/1.3 Kalam, cursive; rotate: -4deg; box-shadow: 0 0 0 2px var(--ink), 5px 6px 0 #0000008c; transition: opacity .4s; }
+.places.used .tip, .places.open .tip { opacity: 0; pointer-events: none; }
+/* the place's photos: a gallery you scroll, rows of whole pictures in the order they were taken */
+.places .trip-view { position: absolute; inset: 0; z-index: 2; overflow-y: auto; overscroll-behavior: contain; padding: 26px clamp(16px, 3vw, 36px) 96px; background: #0d0b0ad9; outline: 0; scrollbar-width: thin; scrollbar-color: #4a4a4e #0000; }
+.trip-view header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; max-width: 1180px; margin: 0 auto 22px; }
+.trip-view h2 { margin: 0; font: 700 40px/1.05 Kalam, cursive; color: #f0da92; }
+.trip-view .when { margin: 0; font: 20px/1.2 Kalam, cursive; color: #d9cfb9; }
+.trip-view .note { flex-basis: 100%; margin: 4px 0 0; font: 19px/1.4 Kalam, cursive; color: var(--cream); }
+.trip-view .back { margin-left: auto; min-height: 44px; padding: 0 20px; border: 2px solid #5a5048; border-radius: 22px; background: none; color: var(--cream); font: 17px/1 var(--sign); cursor: pointer; transition: border-color .15s; }
+@media (hover: hover) { .trip-view .back:hover { border-color: var(--gold); } }
+/* each picture's width follows its shape, so a row lines up at one height and nothing is cropped */
+.trip-view .gallery { display: flex; flex-wrap: wrap; gap: 10px; max-width: 1180px; margin: 0 auto; }
+.trip-view .gallery::after { content: ''; flex: 999 1 0; }
+.trip-view .ph { flex: calc(var(--ar) * 100) 1 calc(var(--ar) * 250px); aspect-ratio: var(--ar); margin: 0; overflow: hidden; border-radius: 3px; background: #1c1916; }
+.trip-view .ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.trip-view .none { margin: 40px auto; padding: 18px 26px 22px; background: #f0da92; color: #22304f; font: 22px/1.3 Kalam, cursive; rotate: -2deg; box-shadow: 0 0 0 2px var(--ink), 7px 9px 0 #0000008c; }
+@media (max-width: 760px) {
+  .places { padding: 18px 14px 90px; }
+  .places h1 { position: static; }
+  .places .tip { font-size: 15px; }
+  .trip-view h2 { font-size: 34px; }
+  .trip-view .back { margin-left: 0; }
+  .trip-view .gallery { gap: 6px; }
+  .trip-view .ph { flex-basis: calc(var(--ar) * 150px); }
+}

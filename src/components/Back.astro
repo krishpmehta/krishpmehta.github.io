@@ -3,4 +3,4 @@
 interface Props { extra?: [string, string]; light?: boolean }
 const { extra, light = false } = Astro.props;
 ---
-<nav class:list={['back', { light }]} aria-label="Back">{extra && <a href={extra[1]}>{extra[0]}</a>}<a href="/">Back to the desk</a></nav>
+<nav class:list={['to-desk', { light }]} aria-label="Back">{extra && <a href={extra[1]}>{extra[0]}</a>}<a href="/">Back to the desk</a></nav>

@@ -20,6 +20,21 @@ export const collections = {
     loader: glob({ pattern: '[^_]*.md', base: './src/content/pages' }),
     schema: z.object({ title: z.string(), summary: z.string() }),
   }),
+  // the globe on the desk: one pin per place, in the order he went
+  places: defineCollection({
+    loader: glob({ pattern: 'places.yaml', base: './src/content' }),
+    schema: z.object({
+      places: z.array(z.object({
+        name: z.string(),
+        when: z.string(),
+        note: z.string().default(''),
+        lat: z.number().min(-90).max(90),
+        lon: z.number().min(-180).max(180),
+        photos: z.string().optional(),        // a folder in src/content/places/
+        alt: z.array(z.string()).default([]), // what each photo shows, in the same order
+      })).min(1),
+    }),
+  }),
   settings: defineCollection({
     loader: glob({ pattern: 'settings.yaml', base: './src/content' }),
     schema: z.object({

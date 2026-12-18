@@ -5,6 +5,7 @@ import {makeViews} from './views.js';
 import {makeWindow} from './window.js';
 import {makePen,slab} from './pen.js';
 import {levelBox,mxMaster} from './things.js';
+import {paintEarth} from '../map/earth.js';
 // The desk: the scene, the monitor, clicks and the loop. Words come from src/content/ through the page.
 const D=JSON.parse(document.querySelector('#data').textContent),verbs=D.sentences;
 const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -29,6 +30,24 @@ const item=(key,label,x,z,ry=0,ly=.9)=>{const g=new T.Group(),i=new T.Group();g.
 /* ---- room: window in the left wall, dark room behind the monitor ---- */
 const board=mesh(slab(16.6,.36,8.4,.15),M('#ece5d6',.55),0,-.18,0);
 const outside=makeWindow({S,M,mesh,rb,tex,calm});
+
+/* ---- the back wall, and a desk globe at the back right that turns slowly: a red pin for every place in src/content/places.yaml ---- */
+mesh(new T.PlaneGeometry(44,30),M('#1c1817',.95),4,6,-6.9).castShadow=false;
+const globe=item('map','Places I’ve been',6.55,-2.65,-.35,2.9),GR=1.05,TILT=.41,GY=1.72,brass=M('#b98f4a',.38,{metalness:.3});
+const earth=tex(2048,1024,paintEarth);
+earth.colorSpace=T.SRGBColorSpace;
+/* the stand: a wooden foot, a brass stem, and a half ring that holds the tilted axis */
+const RR=GR+.1,bx=RR*Math.sin(TILT),by=GY-RR*Math.cos(TILT);
+mesh(cy(.62,.7,.16,48),M('#2e2420',.5),bx,.08,0,globe);mesh(cy(.5,.6,.04,48),M('#b98f4a',.38,{metalness:.3}),bx,.18,0,globe);mesh(cy(.3,.44,.14,40),M('#3a2c25',.5),bx,.27,0,globe);mesh(cy(.11,.16,.12,24),M('#2e2420',.5),bx,.4,0,globe);
+mesh(cy(.045,.06,by-.46,16),brass,bx,.46+(by-.46)/2,0,globe);
+const tilt_=new T.Group();tilt_.position.set(0,GY,0);tilt_.rotation.z=TILT;globe.add(tilt_);
+const marks=tex(2048,32,(x,w,h)=>{x.fillStyle='#c39a55';x.fillRect(0,0,w,h);x.fillStyle='#3a2a1a';for(let k=0;k<=180;k++){const X=k/180*(w-4)+2,l=k%10?.28:k%5?.5:.5;x.fillRect(X-1,k%10?h*.5-h*l/2:h*.2,k%10?2:3,k%10?h*l:h*.6)}});
+const ring=mesh(new T.TorusGeometry(RR,.04,10,96,Math.PI),M('#fff',.38,{metalness:.3,map:marks}),0,0,0,tilt_);ring.rotation.set(0,-.75,-Math.PI/2);ring.castShadow=false;
+[-1,1].forEach(s=>mesh(new T.SphereGeometry(.06,14,10),brass,0,s*(GR+.05),0,tilt_));
+const spin=new T.Group();tilt_.add(spin);
+mesh(new T.SphereGeometry(GR,64,40),M('#fff',.55,{map:earth}),0,0,0,spin);
+const pinM=M('#b3261e',.35);
+(D.pins??[]).forEach(({lat,lon})=>{const f=(lon+180)/360*Math.PI*2,th=(90-lat)/180*Math.PI,v=new T.Vector3(-Math.cos(f)*Math.sin(th),Math.cos(th),Math.sin(f)*Math.sin(th));const k=mesh(new T.SphereGeometry(.05,12,10),pinM,0,0,0,spin);k.position.copy(v.multiplyScalar(GR+.035));k.castShadow=false});
 
 /* ---- taskbar icons ---- */
 const gh=new Path2D('M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z');
@@ -175,7 +194,7 @@ let hov=null,W,H,first=true;
 const size=()=>{W=innerWidth;H=innerHeight;R.setPixelRatio(sharp(W,H));R.setSize(W,H,false);{const n=W<=760?1024:2048;if(spot.shadow.mapSize.x!==n){spot.shadow.mapSize.set(n,n);spot.shadow.map?.dispose();spot.shadow.map=null}}ink.size(W,H,W<=760);cam.aspect=W/H;const tall=cam.aspect<.9;if(phone!==(W<=760)){phone=W<=760;[IC,PITCH,DY]=phone?[158,206,572]:[84,118,622];scr.draw()}
  cam.fov=T.MathUtils.clamp(T.MathUtils.radToDeg(2*Math.atan((tall?.42:.82)/cam.aspect)),52,tall?84:72);cam.updateProjectionMatrix();
  seat.set(0,tall?8:6.5,tall?9.4:7.3);look.set(0,tall?.1:1.2,tall?1.05:-.85);kb.position.x=tall?-.55:-.35;kb.position.z=tall?1.35:1.05;board.scale.z=tall?1.7:1;board.position.z=tall?2.94:0;
- items.paper.g.position.set(tall?-.92:-4.12,0,tall?5.35:1.45);items.paper.g.scale.setScalar(tall?.96:.94);items.paper.g.rotation.y=tall?.1:.2;items.cv.g.position.set(tall?1.82:2.45,0,tall?5.4:1.45);items.cv.g.scale.setScalar(tall?1.2:1);items.projects.g.position.set(tall?2.9:3.5,0,tall?-.4:-.75);pad.position.set(tall?2.2:4.65,0,tall?1.55:1.5);pad.children[0].visible=!tall;stick(phone);outside.place(tall,8-16*Math.tan(.757-T.MathUtils.degToRad(cam.fov)/2));
+ items.paper.g.position.set(tall?-.92:-4.12,0,tall?5.35:1.45);items.paper.g.scale.setScalar(tall?.96:.94);items.paper.g.rotation.y=tall?.1:.2;items.cv.g.position.set(tall?1.82:2.45,0,tall?5.4:1.45);items.cv.g.scale.setScalar(tall?1.2:1);items.projects.g.position.set(tall?2.9:3.5,0,tall?-.4:-.75);pad.position.set(tall?2.2:4.65,0,tall?1.55:1.5);pad.children[0].visible=!tall;items.map.g.position.set(tall?2.8:6.55,0,tall?3.35:-2.65);items.map.g.scale.setScalar(tall?.72:1);stick(phone);outside.place(tall,8-16*Math.tan(.757-T.MathUtils.degToRad(cam.fov)/2));
  if(first){first=false;P.copy(seat).add(q.set(0,.5,1));L.copy(look)}};addEventListener('resize',size);size();
 
 /* ---- opening things ---- */
@@ -223,7 +242,7 @@ const wireTick=dt=>{layRibs();if(hi!==lit){lit=hi;if(hi>=0&&!sig[hi])fire(hi,1.4
 /* on a phone nothing can be pointed at, so every few seconds the four things that open rise and glow, one after the other, each until it has been opened */
 const TAP={paper:0,cv:.3,projects:.9,music:1.5},hint=(k,t)=>{if(!phone||opened.has(k)||foc||!(k in TAP)||t<1.5)return 0;const u=(t-1.5-TAP[k])%5;return calm?.8:u>0&&u<2.2?+(Math.sin(u/2.2*Math.PI)**.7).toFixed(2):0};
 
-/* a frame is drawn only when something on it has changed: what the visitor moves at once, the rest (typing, the keys, the LED, the sky) at most 30 times a second */
+/* a frame is drawn only when something on it has changed: what the visitor moves at once, the rest (typing, the keys, the LED, the sky) at most 30 times a second. The sky's clock also turns the globe. */
 let prev='',hush='',at=0;const stamp=t=>[cam.matrixWorld.elements.map(v=>v.toFixed(4)),W,H,R.getPixelRatio(),lampI.toFixed(3),irI.toFixed(3),now.getHex(),warmth,bar.t.version,Object.values(items).map(o=>(o.h||0).toFixed(3)),ribs.map(m=>m.visible?m.geometry.drawRange.start+m.geometry.drawRange.count:''),hov===items.music?t:0].join();
 const quiet=t=>[led.visible,redraw.reduce((a,x)=>a+x.version,0),all.reduce((a,k)=>a+k.y,0).toFixed(3),calm?0:Math.floor(t*(outside.busy?24:12))].join();
 /* a slow machine gets fewer pixels */
@@ -231,7 +250,7 @@ const quiet=t=>[led.visible,redraw.reduce((a,x)=>a+x.version,0),all.reduce((a,k)
 let slow=[],cuts=0,fast=1,idle=0;const pace=dt=>{if(cuts>2||document.hidden)return;slow.push(dt);if(slow.length<30)return;const m=slow.sort((a,b)=>a-b)[15];slow=[];if(m>Math.max(.024,fast*1.45)){cuts++;cut*=.8;size()}else cuts=9};
 
 /* ---- loop ---- */
-const glowC=new T.Color();let ready=false,warm=false,last=0,lampI=0,t0=null,blink=0,irI=0,drew=false;const black=new T.Color('#000'),base=new T.Color('#a89c90'),now=new T.Color('#ff7a2e');
+const glowC=new T.Color(),dlg=$('#view');let ready=false,warm=false,last=0,lampI=0,t0=null,blink=0,irI=0,drew=false;const black=new T.Color('#000'),base=new T.Color('#a89c90'),now=new T.Color('#ff7a2e');
 const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=(ms-t0)/1000,dt=Math.min(.1,(ms-last)/1000);last=ms;if(idle>1&&dt>.004)fast=Math.min(fast,dt);
  lampI+=((lampOn&&ready?1:0)-lampI)*(1-Math.exp(-dt*9));const on=hues[hue];irI+=((on?1:0)-irI)*(1-Math.exp(-dt*6));if(on)now.lerp(black.set(on),1-Math.exp(-dt*6));
  spot.intensity=150*lampI;note.material.color.setScalar(.22+.74*lampI);bulb.material.color.set(lampI>.5?'#fff6e0':'#5b5048');fill.intensity=.15+.55*lampI;hemi.intensity=.3+.12*lampI+(foc==='monitor'?.15:.45)*irI;hemi.color.copy(base).lerp(now,irI*.75);
@@ -241,12 +260,13 @@ const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=(ms-t0)/1000,dt=Math
 
  keyTick(dt);
  led.visible=Math.sin(t*9)+Math.sin(t*23)>-.3;const jam=hov===items.music,beat=jam&&!calm;spk.scale.setScalar(1+(beat?Math.abs(Math.sin(t*6.5))*.02:0));bars.forEach((b,n)=>{b.visible=jam;b.scale.y=calm?.5:.2+.8*Math.abs(Math.sin(t*(3+n%4)+n*1.3))});
- let halo=0;for(const k of ['paper','projects','cv','music','iris']){const o=items[k],nudge=hint(k,t),up=hov===o&&!foc?.14:nudge*.22;halo=Math.max(halo,nudge);o.v+=((up-o.h)*90-o.v*9)*dt;o.h+=o.v*dt;o.i.position.y=Math.max(0,o.h);if(nudge!==o.n&&o!==was){o.n=nudge;hot(o.g,nudge*.94)}}
+ let halo=0;for(const k of ['paper','projects','cv','music','iris','map']){const o=items[k],nudge=hint(k,t),up=hov===o&&!foc?.14:nudge*.22;halo=Math.max(halo,nudge);o.v+=((up-o.h)*90-o.v*9)*dt;o.h+=o.v*dt;o.i.position.y=Math.max(0,o.h);if(nudge!==o.n&&o!==was){o.n=nudge;hot(o.g,nudge*.94)}}
  tp.copy(seat);tl.copy(look);
  if(foc==='projects'||foc==='photos'){const z=cam.aspect<.9?12.2:8.6/Math.min(1.4,cam.aspect);tp.set(.2,3.7,-2.6+z);tl.set(.2,2.85,-2.6)}else if(foc){items[foc].g.getWorldPosition(q);tl.lerp(q,.6);tp.lerp(q,.28)}else if(!calm&&!phone){tp.x+=ptr.x*.5;tp.y+=ptr.y*.2;tl.x+=ptr.x*.7;tl.y+=ptr.y*.25}
- const e=calm?1:1-Math.exp(-dt*3.4);P.lerp(tp,e);L.lerp(tl,e);cam.position.copy(P);cam.lookAt(L);cam.updateMatrixWorld();outside.set(t,dt,lampI,cam,seat);
+ spin.rotation.y=calm?3.4:3.4+t*.16;const e=calm?1:1-Math.exp(-dt*3.4);P.lerp(tp,e);L.lerp(tl,e);cam.position.copy(P);cam.lookAt(L);cam.updateMatrixWorld();outside.set(t,dt,lampI,cam,seat);
  dockTick(dt);{const v=new T.Vector3();let a=1e9,b=1e9,c2=-1e9,d=-1e9;for(const x of [-1.2,1.2])for(const y of [.08,.88])for(const z of [-.45,.45]){items.music.g.localToWorld(v.set(x,y,z)).project(cam);const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;a=Math.min(a,X);b=Math.min(b,Y);c2=Math.max(c2,X);d=Math.max(d,Y)}const s=`left:${a}px;top:${b}px;width:${c2-a}px;height:${d-b}px;visibility:${foc?'hidden':'visible'}`;if(spkA.k!==s){spkA.k=s;spkA.style.cssText=s}}
- if(!warm){idle++;return}const s=stamp(t),z=quiet(t);if(s!==prev||z!==hush&&ms-at>28){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;hush=z;at=ms;idle=0;ink.render(cam,lampI,now,irI,halo,outside)}else{drew=false;idle++}};
+ if(!warm||phone&&view.shown&&!dlg.getAnimations().length){idle++;return} // a page laid over a phone hides the whole desk
+ const s=stamp(t),z=quiet(t);if(s!==prev||z!==hush&&ms-at>28){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;hush=z;at=ms;idle=0;ink.render(cam,lampI,now,irI,halo,outside)}else{drew=false;idle++}};
 const shaders=ink.warm(cam).then(()=>warm=true);requestAnimationFrame(tick);
-const fonts=['600 40px "Geist Variable"','400 40px Gambarino','900 40px "Playfair Display Variable"','700 40px UnifrakturCook','400 20px "Old Standard TT"','400 40px "Kalam"'].map(f=>document.fonts.load(f));
+const fonts=['600 40px "Geist Variable"','400 40px Gambarino','900 40px "Playfair Display Variable"','italic 500 40px "Playfair Display Variable"','700 40px UnifrakturCook','400 20px "Old Standard TT"','400 40px "Kalam"'].map(f=>document.fonts.load(f));
 const got=Promise.allSettled(fonts);let early=false;Promise.all([Promise.race([got.then(()=>early=true),new Promise(r=>setTimeout(r,2500))]),shaders]).then(()=>{redraw.forEach(x=>x.draw());scr.draw();$('#c').classList.add('on');if(calm){ready=true;lampI=1}else setTimeout(()=>ready=true,350);setTimeout(view.warm,600)});got.then(()=>{if(!early)redraw.forEach(x=>x.draw())}); // fonts that came late: draw again

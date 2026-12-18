@@ -7,6 +7,7 @@
 @font-face { font-family: 'Old Standard TT'; src: url('../../node_modules/@fontsource/old-standard-tt/files/old-standard-tt-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: UnifrakturCook; src: url('../../node_modules/@fontsource/unifrakturcook/files/unifrakturcook-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Kalam'; src: url('../../node_modules/@fontsource/kalam/files/kalam-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Kalam'; src: url('../../node_modules/@fontsource/kalam/files/kalam-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
 @font-face { font-family: Gambarino; src: url('/fonts/gambarino.woff2') format('woff2'); font-display: swap; }
 :root {
   color-scheme: light;
@@ -28,10 +29,10 @@ button { border: 0; background: none; padding: 0; font: inherit; color: inherit;
 .page > .sheet { max-width: 900px; }
 .sheet img { display: block; background: #fff; width: 100%; height: auto; aspect-ratio: 612/792; }
 /* the way back: one pill at the foot of every page, the same as on the desk */
-.back { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 1; display: flex; border-radius: 99px; overflow: hidden; background: #191714; color: var(--cream); font: 19px/1 var(--sign); box-shadow: 0 4px 18px #0007; }
-.back a { display: flex; align-items: center; min-height: 46px; padding: 0 24px; white-space: nowrap; text-decoration: none; transition: background .15s; }
-.back a + a { border-left: 1px solid #fff3; } .back :focus-visible { outline-offset: -5px; border-radius: 99px; }
-.back.light { background: var(--cream); color: #191714; } .back.light a + a { border-color: #0003; }
-@media (hover: hover) { .back a:hover { background: #fff2; } .back.light a:hover { background: #0001; } }
+.to-desk { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; z-index: 1; display: flex; border-radius: 99px; overflow: hidden; background: #191714; color: var(--cream); font: 19px/1 var(--sign); box-shadow: 0 4px 18px #0007; }
+.to-desk a { display: flex; align-items: center; min-height: 46px; padding: 0 24px; white-space: nowrap; text-decoration: none; transition: background .15s; }
+.to-desk a + a { border-left: 1px solid #fff3; } .to-desk :focus-visible { outline-offset: -5px; border-radius: 99px; }
+.to-desk.light { background: var(--cream); color: #191714; } .to-desk.light a + a { border-color: #0003; }
+@media (hover: hover) { .to-desk a:hover { background: #fff2; } .to-desk.light a:hover { background: #0001; } }
 @media (max-width: 760px) { .page { padding: 0 0 88px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

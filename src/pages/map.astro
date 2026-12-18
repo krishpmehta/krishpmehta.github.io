@@ -1,0 +1,33 @@
+---
+// The globe from the desk, close up, with a pin for every place in src/content/places.yaml.
+// Each place's photos wait in a template; src/map/globe.js draws the globe and opens them as a gallery.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Back from '../components/Back.astro';
+import '../styles/map.css';
+import { places } from '../content';
+const files = import.meta.glob('../content/places/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, import: 'default' });
+const pics = (dir?: string) => dir ? Object.entries(files).filter(([p]) => p.includes(`/places/${dir}/`)).sort(([a], [b]) => a.localeCompare(b)).map(([, v]) => v as ImageMetadata) : [];
+const all = (await places()).map(p => ({ ...p, pics: pics(p.photos) }));
+---
+<Base title="Where I've been" description="A globe with the places Krish Mehta has been, and photos from them.">
+  <Back light />
+  <main class="places">
+    <h1>Where I’ve been</h1>
+    <div class="stage">
+      <div class="globe"></div>
+      <p class="tip">Drag to spin it.<br>Tap a pin.</p>
+    </div>
+    {all.map(p => (
+      <template class="trip" data-name={p.name} data-when={p.when} data-note={p.note} data-lat={p.lat} data-lon={p.lon}>
+        {p.pics.map((src, k) => (
+          <figure class="ph" style={`--ar:${(src.width / src.height).toFixed(3)}`}><Image src={src} alt={p.alt[k] ?? `${p.name}, photo ${k + 1}`} widths={[400, 800, 1600]} sizes="(max-width: 760px) 50vw, 420px" /></figure>
+        ))}
+      </template>
+    ))}
+  </main>
+  <script>
+    import { mount } from '../map/globe.js';
+    mount(document.querySelector('.places'));
+  </script>
+</Base>

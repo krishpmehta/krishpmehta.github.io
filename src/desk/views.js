@@ -4,6 +4,7 @@ const KIND = {
   cv: { at: '/resume/', title: 'Résumé', link: ['Open the PDF', '/resume/Krish-Mehta-Resume.pdf'], from: 'translate(10vw,18vh) rotate(4deg) scale(.4)' },
   projects: { at: '/projects/', title: 'Projects', link: ['Open in a new tab', 'https://krishpmehta.github.io/projects/'], from: 'translate(0,-8vh) scale(.3)' },
   photos: { at: '/photos/', title: 'Photos', from: 'translate(0,-8vh) scale(.3)' },
+  map: { at: '/map/', title: 'Where I’ve been', from: 'translate(26vw,-4vh) scale(.25)' },
 };
 const kindOf = path => Object.keys(KIND).find(k => path.startsWith(KIND[k].at)) ?? null;
 const pages = new Map();
@@ -30,7 +31,7 @@ export const makeViews = ({ calm, onChange }) => {
       const doc = k === 'projects' ? null : await get(url); // the sheet rises while the camera leans in
       if (mine !== turn) return;
       d.dataset.k = k; d.setAttribute('aria-label', v.title ?? 'The Dispatch'); box.className = 'in'; title.textContent = v.title ?? ''; link.textContent = v.link?.[0] ?? ''; if (v.link) link.href = v.link[1]; else link.removeAttribute('href');
-      if (doc) { box.replaceChildren(document.importNode(doc.querySelector('main'), true)); document.title = doc.title; }
+      if (doc) { box.replaceChildren(document.importNode(doc.querySelector('main'), true)); document.title = doc.title; if (k === 'map') import('../map/globe.js').then(m => m.mount(box.querySelector('.places'), { calm })); }
       else { box.innerHTML = `<iframe title="Krish's projects" src="${v.link[1]}"></iframe>`; const f = box.firstChild; f.onload = () => { try { const s = f.contentDocument.createElement('style'); s.textContent = 'html{scrollbar-width:thin;scrollbar-color:#4a4a4e #0000}'; f.contentDocument.head.append(s); } catch {} }; document.title = 'Projects – ' + home; }
       const up = d.open; d.classList.remove('off'); if (!up) d.showModal();
       if (!calm && (!up || run)) move(up ? null : { transform: v.from, opacity: 0 }, { transform: 'none', opacity: 1 }, 450);
@@ -62,5 +63,5 @@ export const makeViews = ({ calm, onChange }) => {
     }
   };
   addEventListener('popstate', () => { const k = kindOf(location.pathname); if (k) show(location.pathname, false); else hide(false); });
-  return { is: k => k in KIND, open: k => show(KIND[k].at, true), close: () => hide(true), get shown() { return d.open; }, warm: () => ['paper', 'cv', 'photos'].forEach(k => get(KIND[k].at).catch(() => pages.delete(KIND[k].at))) };
+  return { is: k => k in KIND, open: k => show(KIND[k].at, true), close: () => hide(true), get shown() { return d.open; }, warm: () => { ['paper', 'cv', 'photos', 'map'].forEach(k => get(KIND[k].at).catch(() => pages.delete(KIND[k].at))); import('../map/globe.js').then(m => (window.requestIdleCallback ?? setTimeout)(() => m.prime())).catch(() => {}); } };
 };
