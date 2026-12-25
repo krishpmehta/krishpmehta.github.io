@@ -14,12 +14,16 @@
 .deck { margin: 14px 0 20px; max-width: 34em; font: italic 500 clamp(19px, 2.4cqw, 23px)/1.32 var(--head); text-wrap: pretty; }
 .prose { hyphens: auto; overflow-wrap: break-word; hanging-punctuation: first last; }
 .prose > * { margin: 0; }
-.prose p + p { text-indent: 1.3em; }
+.prose p { white-space: pre-line; } .prose p + p { margin-top: .75em; } /* line breaks and gaps fall where they were written */
 .prose > p:first-of-type::first-letter { float: left; font: 900 3.62em/.8 var(--head); padding: .07em .09em 0 0; }
 .prose h2, .prose h3 { margin: 1.5em 0 .4em; font: 700 1.25em/1.2 var(--head); border: 0; padding: 0; }
 .prose ul, .prose ol { margin: .7em 0; padding-left: 1.3em; }
 .prose blockquote { margin: 1.1em 0; padding: .7em 0; border-block: 1px solid; font: italic 500 1.2em/1.35 var(--head); text-align: center; text-wrap: balance; }
-.prose :is(blockquote, ul, ol, h2, h3, figure) + p, .prose blockquote p { text-indent: 0; }
+.prose blockquote p { margin: 0; }
+/* <div class="scene">: a passage set apart, in italics, between two thin lines with an ornament in each */
+.prose .scene { position: relative; margin: 1.5em 0 1.9em; padding: 1.4em 0; border-block: 1px solid; font-style: italic; }
+.prose .scene p { margin: 0; text-wrap: pretty; } .prose .scene p + p { margin-top: .5em; }
+.prose .scene::before, .prose .scene::after { content: '❦' / ''; position: absolute; left: 50%; top: 0; translate: -50% -50%; padding: 0 .5em; background: var(--paper); font: 400 22px/1 var(--text); } .prose .scene::after { top: 100%; }
 .prose img { display: block; width: 100%; height: auto; margin: 1.1em 0; filter: grayscale(1) contrast(1.08); }
 .prose pre, .prose table { display: block; overflow-x: auto; margin: 1em 0; }
 .prose hr { border: 0; margin: 1.2em 0; text-align: center; } .prose hr::after { content: '❦'; }
@@ -54,6 +58,20 @@ aside section:first-child p::first-letter { float: left; padding: 3px 6px 0 0; f
 .piece .prose { font-size: 20px; line-height: 1.55; }
 .by { margin: -6px 0 22px; padding-bottom: 12px; border-bottom: 1px solid; font-size: 16px; font-style: italic; }
 .end { margin: 26px 0 34px; text-align: center; font-size: 24px; }
+/* how far you have read: a column rule in the margin inks itself in, down to the ornament that ends every piece.
+   It follows the scrolling itself, without a script; hidden where there is nothing to scroll or the browser cannot do it */
+.read { display: none; }
+@supports (animation-timeline: scroll()) {
+  .read { display: block; position: sticky; top: 21dvh; height: 0; pointer-events: none; opacity: 0; animation-name: read-on; }
+  .read i { position: absolute; top: 0; right: -11px; width: 2px; height: 54dvh; background: linear-gradient(#19171447, #19171447) 0 0 / 1px 100% no-repeat; }
+  .read i::before { content: ''; position: absolute; inset: 0; background: var(--ink); transform-origin: top; animation-name: read-ink; }
+  .read b { display: none; position: absolute; top: calc(54dvh + 9px); right: 1px; translate: 50% 0; font: 400 20px/1 var(--text); animation-name: read-end; }
+  .read, .read i::before, .read b { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(); } /* written out: the build breaks the short form */
+  @container (min-width: 800px) { .read i { right: 0; } .read b { display: block; } }
+}
+@keyframes read-on { from, to { opacity: 1; } }
+@keyframes read-ink { from { transform: scaleY(0); } }
+@keyframes read-end { from, 94% { opacity: .28; } }
 @container (max-width: 640px) {
   .entries a:last-child { padding-bottom: 0; border-bottom: 0; }
   .front { grid-template-columns: 1fr; gap: 26px; min-height: 0; } .entries { padding: 22px 0 0; } .entries.soon { padding: 64px 0 44px; } aside { border: 0; border-top: 1px solid; } aside section { padding-inline: 0; }

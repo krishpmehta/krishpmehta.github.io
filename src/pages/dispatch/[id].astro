@@ -14,6 +14,7 @@ const { Content } = await render(p);
   <noscript><style is:inline>.wrapped .shell { display: flex; grid-area: auto; }</style></noscript>
 </Paper> : <Paper title={p.data.title} description={p.data.summary} hide={p.data.sample}>
   <Masthead small />
+  <div class="read" aria-hidden="true"><i></i><b>❦</b></div>
   <article class="piece">
     <h1 class="head">{p.data.title}</h1>
     <p class="deck">{p.data.summary}</p>
