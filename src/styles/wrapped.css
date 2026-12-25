@@ -1,0 +1,184 @@
+/* Made by site_deck.py in the vault (AIOS/Systems/Wrapped). Change it there. */
+.wrapped{
+--tall:640px;position:relative;display:grid;align-items:start;grid-template-columns:minmax(0,1fr);overflow:clip;max-width:540px;margin:auto;font-family:'Old Standard TT',Georgia,serif;font-variant-numeric:lining-nums;line-height:normal;text-align:left;
+*{box-sizing:border-box}
+.shell{position:relative;contain:layout paint;grid-area:1/1;min-height:var(--tall);display:none;flex-direction:column;background:var(--bg);color:var(--fg)}
+.shell.on,.shell.out{display:flex}
+.shell.out{pointer-events:none}
+.shell.laid{display:flex}
+.shell.laid:not(.on,.out){visibility:hidden;contain:size layout paint}
+.shell,.leaf{transform-origin:100% 50%}
+.leaf{grid-area:1/1;align-self:stretch;position:relative;z-index:3;pointer-events:none}
+.leaf:before,.leaf:after{content:"";position:absolute;inset:0 auto 0 0}
+.leaf:before{width:90px;margin-left:-90px;background:linear-gradient(270deg,#0d0b0a57,#0d0b0a1a 40%,#0d0b0a00)}
+.leaf:after{width:130px;background:linear-gradient(90deg,#0d0b0a24,#ffffff29 12%,#ffffff0d 36%,#0d0b0a0d 64%,#0d0b0a00)}
+.shade{position:absolute;inset:0;background:#0d0b0a;opacity:0;pointer-events:none}
+.top{padding:calc(16px + env(safe-area-inset-top)) 22px 0}
+.meta{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.rule{border-top:3px double currentColor;margin:5px 0}
+.top .name{font-family:UnifrakturCook,'Old English Text MT',Georgia,serif;font-size:clamp(34px,9vw,44px);text-align:center;line-height:1;margin:8px 0 5px;font-weight:700;letter-spacing:0}
+.content{touch-action:pan-y pinch-zoom;flex:1;padding:18px 22px 24px;cursor:pointer;-webkit-user-select:none;user-select:none;position:relative}
+.kick{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ac);font-weight:700;margin:6px 0 10px}
+h1,h2{color:inherit;border:0;padding:0;font-family:'Playfair Display Variable','Playfair Display',Georgia,serif;font-size:clamp(36px,9vw,52px);line-height:1;letter-spacing:-.02em;margin:0 0 18px;font-weight:900;text-wrap:balance}
+.number{font-family:'Playfair Display Variable','Playfair Display',Georgia,serif;font-size:clamp(76px,20vw,118px);font-weight:900;line-height:1.02;letter-spacing:-.04em;margin:14px 0 4px;color:var(--num);font-variant-numeric:lining-nums tabular-nums}
+.number small{font-size:.38em;font-style:italic;font-weight:700;letter-spacing:0}
+.lead{font-size:21px;font-style:italic;line-height:1.3;margin:6px 0 16px}
+p{font-size:17px;line-height:1.45;margin:14px 0}
+.article{padding-top:10px}
+.article p{margin:0;font-size:clamp(19px,5vw,22px);line-height:1.45;hyphens:auto;text-wrap:pretty}
+.article p+p{margin-top:.8em}
+.article p:first-child::first-letter{float:left;font:900 4.9em/.76 'Playfair Display Variable','Playfair Display',Georgia,serif;padding:.03em .07em 0 0}
+.pie{display:block;width:100%;height:auto;margin:14px 0 0;overflow:visible}
+.slice{stroke:var(--fg);stroke-width:1.2;stroke-linejoin:round}
+.slice.f0{fill:#191714}
+.slice.f1{fill:#f1ede2}
+.slice.f2{fill:#5e1914}
+.slice.f3{fill:#a87a24}
+.pie polyline{fill:none;stroke:currentColor;stroke-width:.7}
+.pie text{fill:currentColor;font-size:13px}
+.pie tspan{font-weight:700}
+.pie .v{font-weight:400;font-size:12px}
+.pie .t0,.pie .t2{fill:#fff6e2}
+.pie .t1,.pie .t3{fill:#191714}
+p.small{font-size:13px;font-style:italic;opacity:.85}
+.split{display:flex;gap:16px;margin:24px 0}
+.split>div{flex:1;border-top:3px double currentColor;padding-top:8px;font-size:14px}
+.split b{display:block;font-family:'Playfair Display Variable','Playfair Display',Georgia,serif;font-weight:900;font-size:32px;color:var(--num);line-height:1.1}
+.stamp{width:190px;height:190px;margin:34px auto;border:4px solid var(--ac);border-radius:50%;color:var(--ac);display:grid;place-items:center;text-align:center;transform:rotate(-10deg);outline:1.5px solid var(--ac);outline-offset:-14px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+.stamp b{display:block;font-family:'Playfair Display Variable','Playfair Display',Georgia,serif;font-size:56px;letter-spacing:-.02em;line-height:1;margin:4px 0}
+.bars{display:grid;gap:8px;margin:20px 0}
+.barrow{display:grid;grid-template-columns:60px 1fr 52px;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.bars.wide .barrow{grid-template-columns:104px 1fr 48px;font-size:13px}
+.barrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barrow i{height:16px;width:var(--w);min-width:2px;background:var(--num);border:1.5px solid var(--num)}
+.barrow i,.stack i{transform-origin:left}
+.col i{transform-origin:bottom}
+.keyed{gap:6px;margin:4px 0 0}
+.keyed .barrow i{border-color:var(--fg);border-width:1.2px}
+.keyed .f0 i{background:#191714}
+.keyed .f1 i{background:#f1ede2}
+.keyed .f2 i{background:#5e1914}
+.keyed .f3 i{background:#a87a24}
+.keyed .barrow b,.keyed .barrow span{color:inherit}
+.keyed.ghost i{visibility:hidden}
+.barrow.dim i{border-color:currentColor;background:repeating-linear-gradient(45deg,currentColor 0 1.2px,transparent 1.2px 5px)}
+.barrow b{text-align:right;font-variant-numeric:tabular-nums}
+.barrow:not(.dim) b,.barrow:not(.dim) span{color:var(--num)}
+.cols{display:flex;align-items:flex-end;gap:2px;height:180px;margin:26px 0 8px;border-bottom:1.5px solid currentColor}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.col i{width:100%;height:var(--h);min-height:1px;background:var(--num);border:1.2px solid var(--num);border-bottom:0}
+.col.dim i{border-color:currentColor;background:repeating-linear-gradient(45deg,currentColor 0 1px,transparent 1px 4px)}
+.col span{position:absolute;bottom:-17px;font-size:10px}
+.viz:has(.cols)+p{margin-top:28px}
+.stack{display:flex;height:26px;margin-top:28px;gap:4px}
+.stack i{background:var(--num);border:1.5px solid var(--num)}
+.stack i+i{border-color:currentColor;background:repeating-linear-gradient(45deg,currentColor 0 1.2px,transparent 1.2px 5px)}
+.outcomes{display:grid;gap:9px;margin-top:18px}
+.outcomes div{display:flex;align-items:center;gap:16px;border-top:1px solid currentColor;padding-top:9px}
+.outcomes b{font-family:'Playfair Display Variable','Playfair Display',Georgia,serif;font-size:30px;min-width:72px;color:var(--num)}
+.outcomes span{font-size:15px}
+.fig{display:grid;grid-template-columns:1fr 1fr;border:2px solid currentColor;margin-top:8px}
+.fig div{padding:12px;border-bottom:1px solid currentColor;border-right:1px solid currentColor}
+.fig div:nth-child(2n){border-right:0}
+.fig div:nth-last-child(-n+2){border-bottom:0}
+.fig b{display:block;font-family:'Playfair Display Variable','Playfair Display',Georgia,serif;font-weight:900;font-size:34px;line-height:1.05;color:var(--num)}
+.fig span{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:0 22px;padding:10px 0 calc(14px + env(safe-area-inset-bottom));border-top:1px solid currentColor}
+.btn{border:1.5px solid currentColor;color:inherit;padding:8px 14px;font-style:italic;font-size:14px;text-decoration:none}
+.btn.off{opacity:.3}
+@media(hover:hover){a.btn:hover{background:var(--fg);color:var(--bg);border-color:var(--fg)}}
+.nav>span{font-size:12px;font-style:italic}
+.foot{background:#f1ede2;color:#45403a;font-size:13px;line-height:1.5;padding:16px 22px 40px;display:none;border-top:3px double #191714}
+.foot.on{display:block}
+@media(max-height:700px){.keyed{gap:5px}.content{padding-top:10px}h1,h2{margin-bottom:10px}.number{margin-top:8px}.stamp{width:150px;height:150px}.stamp b{font-size:50px}}
+@media(scripting:none){&{display:block}.shell,.foot{display:flex}.nav{display:none}}
+@media print{&{display:block}.shell{display:flex;break-after:page;min-height:auto}.nav{display:none}.foot{display:block}}
+}
+.leaf{grid-area:1/1;align-self:stretch;position:relative;z-index:3;pointer-events:none}
+.leaf:before,.leaf:after{content:"";position:absolute;inset:0 auto 0 0}
+.leaf:before{width:90px;margin-left:-90px;background:linear-gradient(270deg,#0d0b0a57,#0d0b0a1a 40%,#0d0b0a00)}
+.leaf:after{width:130px;background:linear-gradient(90deg,#0d0b0a24,#ffffff29 12%,#ffffff0d 36%,#0d0b0a0d 64%,#0d0b0a00)}
+/* A Wrapped deck in The Dispatch: every page is the whole sheet. */
+/* the sheet keeps the height of the window, by its own address and on the desk alike, so the pages can turn inside it */
+.broadsheet { display: grid; grid-template: minmax(100%, auto) / minmax(0, 1fr); overflow: hidden auto; overscroll-behavior: contain; isolation: isolate; scrollbar-width: thin; scrollbar-color: #a59c86 #0000; background: var(--paper); container-type: inline-size; }
+.page > .broadsheet { width: min(960px, 94vw); height: calc(100dvh - 48px); box-shadow: 0 30px 90px #000c; }
+.page:has(> .broadsheet) { padding: 24px 0; }
+#view[data-k=paper]:has(.broadsheet) { height: calc(100dvh - 48px); }
+#view[data-k=paper] .in:has(> .broadsheet) { padding: 0; overflow: hidden; }
+.in > .broadsheet { height: 100%; }
+.broadsheet > * { grid-area: 1 / 1; }
+.broadsheet.turning { overflow: hidden; } .broadsheet > .wrapped { transform-origin: 100% 50%; }
+.broadsheet > .np { min-height: 100%; }
+
+.broadsheet .wrapped { --tall: 100%; max-width: none; width: 100%; margin: 0; min-height: 100%; align-items: stretch; }
+.broadsheet .shell { min-height: 100%; }
+/* the running head: the paper's name in the middle, like on any inside page */
+.broadsheet .run { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 0 16px; margin: 0 clamp(20px, 5cqw, 48px); padding: 20px 0 9px; border-bottom: 4px double; font-size: 14px; font-style: italic; }
+.broadsheet .run a { font: 700 clamp(32px, 4.6cqw, 44px)/1 var(--black); font-style: normal; text-decoration: none; }
+.broadsheet .run span:last-child { text-align: right; }
+.broadsheet .content { box-sizing: border-box; padding: 22px clamp(20px, 5cqw, 48px) 18px; }
+.broadsheet .nav { margin: 0 clamp(20px, 5cqw, 48px); padding: 12px 0 22px; }
+.broadsheet .nav > span:not(.btn) { visibility: hidden; } /* the page number is in the running head; "Back to the desk" sits here */
+.broadsheet .btn { background: var(--bg); font-size: 16px; padding: 9px 16px; }
+.broadsheet .btn s { text-decoration: none; }
+.broadsheet .source { margin: 18px 0 0; font-size: 13.5px; font-style: normal; line-height: 1.45; opacity: .85; }
+.broadsheet p { text-wrap: pretty; } .broadsheet .lead { text-wrap: balance; }
+.to-desk, #view > header { outline: 1px solid #f1ede233; } /* seen on the black pages too */
+/* page 1 is an ordinary article */
+.broadsheet .story { max-width: 660px; margin: clamp(4px, 2cqw, 22px) auto 0; }
+.broadsheet .story h1 { margin: 0; font: 900 clamp(36px, 6.6cqw, 64px)/1.02 var(--head); letter-spacing: -.012em; font-variant-numeric: oldstyle-nums; }
+.broadsheet .story .by { margin: 10px 0 14px; padding-bottom: 12px; border-bottom: 1px solid; font-size: 16px; font-style: italic; }
+.broadsheet .story .article { padding: 0; } .broadsheet .article p:first-child { display: flow-root; }
+
+/* a wide sheet: words on the left, the chart on the right */
+@container (min-width: 700px) {
+  .broadsheet .content { padding-block: 34px 24px; }
+  .broadsheet .kick { font-size: 14px; margin: 0 0 14px; }
+  .broadsheet .content :is(h1, h2) { font-size: 54px; margin-bottom: 20px; }
+  .broadsheet .story h1 { font-size: 64px; margin: 0; }
+  .broadsheet .article p:first-child::first-letter { font-size: 3.35em; line-height: .78; } /* two lines tall: the first paragraph has only two here */
+  .broadsheet .number { font-size: 150px; margin: 10px 0 6px; }
+  .broadsheet .lead { font-size: 26px; margin: 6px 0 18px; }
+  .broadsheet .content > p:not(.lead, .small) { font-size: 20px; }
+  .broadsheet p.small { font-size: 16px; }
+  .broadsheet .content:has(.viz) { display: grid; grid-template-columns: 5fr 6fr; grid-template-rows: repeat(6, auto) 1fr; column-gap: 52px; }
+  .broadsheet .content:has(.viz) > * { grid-column: 1; }
+  .broadsheet .content:has(.viz) > .viz { grid-column: 2; grid-row: 1 / 8; }
+  .broadsheet .content:has(.pie, .keyed) { grid-template-columns: 4fr 8fr; column-gap: 40px; }
+  /* a page without a chart: one big figure in the middle of the sheet */
+  .broadsheet .content:not(:has(.viz, .story)) { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-block: 16px; }
+  .broadsheet .content:not(:has(.viz, .story)) .number { font-size: clamp(170px, 27dvh, 240px); }
+  .broadsheet .content:not(:has(.viz, .story)) h2 { font-size: 58px; margin-bottom: 8px; }
+  .broadsheet .content:not(:has(.viz, .story)) > p { max-width: 30em; margin-block: 6px 10px; text-wrap: balance; }
+  .broadsheet .split { gap: 28px; width: min(100%, 700px); margin: 20px 0 14px; }
+  .broadsheet .split > div { font-size: 17px; } .broadsheet .split b { font-size: 50px; }
+  .broadsheet .bars { gap: 15px; margin: 6px 0 0; }
+  .broadsheet .barrow { grid-template-columns: 74px 1fr 62px; font-size: 18px; }
+  .broadsheet .bars.wide .barrow { grid-template-columns: 112px 1fr 48px; font-size: 18px; }
+  .broadsheet .barrow i { height: 24px; }
+  .broadsheet .bars:not(:has(.barrow:nth-child(8))) { gap: 22px; } .broadsheet .bars:not(:has(.barrow:nth-child(8))) i { height: 40px; }
+  .broadsheet .keyed { gap: clamp(3px, 1.05dvh, 10px); } .broadsheet .bars.keyed .barrow { font-size: 15px; line-height: 17px; } .broadsheet .keyed .barrow i { height: 15px; }
+  .broadsheet .cols { height: clamp(260px, 48dvh, 420px); margin: 6px 0 24px; gap: 3px; } .broadsheet .col span { font-size: 14px; bottom: -22px; }
+  .broadsheet .viz:has(.cols) + p { margin-top: 14px; }
+  .broadsheet .stack { height: 54px; margin-top: 14px; } .broadsheet .outcomes { margin-top: 30px; gap: 16px; } .broadsheet .outcomes div { padding-top: 16px; } .broadsheet .outcomes b { font-size: 46px; min-width: 110px; } .broadsheet .outcomes span { font-size: 18px; }
+  .broadsheet .fig { margin: 6px 0 0; } .broadsheet .fig div { padding: 24px 22px; } .broadsheet .fig b { font-size: 54px; white-space: nowrap; } .broadsheet .fig span { font-size: 14px; }
+  .broadsheet .pie { margin: 0; }
+}
+/* laptop windows are short */
+@media (min-width: 761px) and (max-height: 760px) { .broadsheet .keyed { gap: clamp(1px, calc(1.6dvh - 9.4px), 4px); } .broadsheet .content:has(.viz) h2 { font-size: 46px; margin-bottom: 12px; } .broadsheet .content { padding-block: 20px 10px; } .broadsheet .number { font-size: 110px; } .broadsheet .content:not(:has(.viz, .story)) .number { font-size: 130px; margin: 0; } .broadsheet .content:not(:has(.viz, .story)) h2 { font-size: 48px; } .broadsheet .lead { margin: 0 0 8px; } .broadsheet .split { margin: 10px 0 6px; } .broadsheet .split b { font-size: 42px; } .broadsheet .nav { padding: 8px 0 18px; } .broadsheet .bars.keyed .barrow { font-size: 13px; line-height: 13px; } .broadsheet .keyed .barrow i { height: 12px; } .broadsheet .pie { width: 86%; } .broadsheet .bars, .broadsheet .bars:not(:has(.barrow:nth-child(8))) { gap: 9px; } .broadsheet .bars:not(:has(.barrow:nth-child(8))) i { height: 26px; } }
+@media (max-width: 760px) {
+  .page > .broadsheet { width: 100vw; height: 100dvh; box-shadow: none; } .page:has(> .broadsheet) { padding: 0; }
+  #view[data-k=paper]:has(.broadsheet) { height: 100dvh; }
+  .broadsheet .run { grid-template: 'a a' 'b c' / 1fr 1fr; row-gap: 8px; padding: 16px 0 6px; font-size: 13px; }
+  .broadsheet .run a { grid-area: a; justify-self: center; } .broadsheet .run span:first-child { grid-area: b; } .broadsheet .run span:last-child { grid-area: c; }
+  .broadsheet .content { padding-top: 14px; }
+  /* the two arrows sit on either side of "Back to the desk" */
+  .broadsheet .nav { padding: 8px 0 max(19px, env(safe-area-inset-bottom)); border: 0; } .broadsheet .btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; font-size: 20px; font-style: normal; } .broadsheet .btn s { display: none; }
+}
+/* small phones */
+@media (max-width: 760px) and (max-height: 720px) {
+  .broadsheet .content { padding-block: 8px 6px; } .broadsheet .kick { margin-bottom: 4px; } .broadsheet .content :is(h1, h2) { margin-bottom: 6px; }
+  .broadsheet .content:has(.viz) .number { font-size: 58px; margin: 0; } .broadsheet .content:has(.viz) .lead { margin: 0 0 10px; }
+  .broadsheet .bars { gap: 5px; margin: 4px 0; } .broadsheet .barrow { line-height: 14px; } .broadsheet .barrow i { height: 12px; }
+  .broadsheet .keyed { gap: 1px; } .broadsheet .keyed .barrow i { height: 11px; } .broadsheet p.small { margin: 6px 0 0; }
+}

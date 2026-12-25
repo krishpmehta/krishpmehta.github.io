@@ -13,6 +13,7 @@ export const collections = {
       date: z.coerce.date(),
       draft: z.boolean().default(false),    // true: not published
       sample: z.boolean().default(false),   // true: filler text, hidden from search engines
+      pages: z.number().optional(),         // only on a Wrapped deck: it is slides, not text
     }),
   }),
   // plain pages: pages/about.md becomes /about/

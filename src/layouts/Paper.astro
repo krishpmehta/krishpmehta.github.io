@@ -3,8 +3,12 @@
 import Base from './Base.astro';
 import Back from '../components/Back.astro';
 import '../styles/paper.css';
+import '../styles/wrapped.css';
+interface Props { title: string; description: string; hide?: boolean; sheet?: boolean } // sheet: as tall as the window, and its pages turn
+const { sheet = false, ...rest } = Astro.props;
 ---
-<Base {...Astro.props}>
+<Base {...rest}>
   <Back />
-  <main class="np"><slot /></main>
+  <main class={sheet ? 'broadsheet' : 'np'}><slot /></main>
 </Base>
+<script>import '../desk/paper.js';</script>

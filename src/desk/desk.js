@@ -250,7 +250,7 @@ const quiet=t=>[led.visible,redraw.reduce((a,x)=>a+x.version,0),all.reduce((a,k)
 let slow=[],cuts=0,fast=1,idle=0;const pace=dt=>{if(cuts>2||document.hidden)return;slow.push(dt);if(slow.length<30)return;const m=slow.sort((a,b)=>a-b)[15];slow=[];if(m>Math.max(.024,fast*1.45)){cuts++;cut*=.8;size()}else cuts=9};
 
 /* ---- loop ---- */
-const glowC=new T.Color(),dlg=$('#view');let ready=false,warm=false,last=0,lampI=0,t0=null,blink=0,irI=0,drew=false;const black=new T.Color('#000'),base=new T.Color('#a89c90'),now=new T.Color('#ff7a2e');
+const glowC=new T.Color();let ready=false,warm=false,last=0,lampI=0,t0=null,blink=0,irI=0,drew=false;const black=new T.Color('#000'),base=new T.Color('#a89c90'),now=new T.Color('#ff7a2e');
 const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=(ms-t0)/1000,dt=Math.min(.1,(ms-last)/1000);last=ms;if(idle>1&&dt>.004)fast=Math.min(fast,dt);
  lampI+=((lampOn&&ready?1:0)-lampI)*(1-Math.exp(-dt*9));const on=hues[hue];irI+=((on?1:0)-irI)*(1-Math.exp(-dt*6));if(on)now.lerp(black.set(on),1-Math.exp(-dt*6));
  spot.intensity=150*lampI;note.material.color.setScalar(.22+.74*lampI);bulb.material.color.set(lampI>.5?'#fff6e0':'#5b5048');fill.intensity=.15+.55*lampI;hemi.intensity=.3+.12*lampI+(foc==='monitor'?.15:.45)*irI;hemi.color.copy(base).lerp(now,irI*.75);
@@ -265,7 +265,7 @@ const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=(ms-t0)/1000,dt=Math
  if(foc==='projects'||foc==='photos'){const z=cam.aspect<.9?12.2:8.6/Math.min(1.4,cam.aspect);tp.set(.2,3.7,-2.6+z);tl.set(.2,2.85,-2.6)}else if(foc){items[foc].g.getWorldPosition(q);tl.lerp(q,.6);tp.lerp(q,.28)}else if(!calm&&!phone){tp.x+=ptr.x*.5;tp.y+=ptr.y*.2;tl.x+=ptr.x*.7;tl.y+=ptr.y*.25}
  spin.rotation.y=calm?3.4:3.4+t*.16;const e=calm?1:1-Math.exp(-dt*3.4);P.lerp(tp,e);L.lerp(tl,e);cam.position.copy(P);cam.lookAt(L);cam.updateMatrixWorld();outside.set(t,dt,lampI,cam,seat);
  dockTick(dt);{const v=new T.Vector3();let a=1e9,b=1e9,c2=-1e9,d=-1e9;for(const x of [-1.2,1.2])for(const y of [.08,.88])for(const z of [-.45,.45]){items.music.g.localToWorld(v.set(x,y,z)).project(cam);const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;a=Math.min(a,X);b=Math.min(b,Y);c2=Math.max(c2,X);d=Math.max(d,Y)}const s=`left:${a}px;top:${b}px;width:${c2-a}px;height:${d-b}px;visibility:${foc?'hidden':'visible'}`;if(spkA.k!==s){spkA.k=s;spkA.style.cssText=s}}
- if(!warm||phone&&view.shown&&!dlg.getAnimations().length){idle++;return} // a page laid over a phone hides the whole desk
+ if(!warm||phone&&view.shown&&!view.moving){idle++;return} // a page laid over a phone hides the whole desk
  const s=stamp(t),z=quiet(t);if(s!==prev||z!==hush&&ms-at>28){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;hush=z;at=ms;idle=0;ink.render(cam,lampI,now,irI,halo,outside)}else{drew=false;idle++}};
 const shaders=ink.warm(cam).then(()=>warm=true);requestAnimationFrame(tick);
 const fonts=['600 40px "Geist Variable"','400 40px Gambarino','900 40px "Playfair Display Variable"','italic 500 40px "Playfair Display Variable"','700 40px UnifrakturCook','400 20px "Old Standard TT"','400 40px "Kalam"'].map(f=>document.fonts.load(f));

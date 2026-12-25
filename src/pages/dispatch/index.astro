@@ -6,7 +6,8 @@ import { pieces, settings, day, minutes } from '../../content';
 const all = await pieces();
 const s = await settings();
 ---
-<Paper title="The Dispatch" description={`Some thoughts and writings by ${s.name}.`}>
+<Paper title="The Dispatch" description={`Some thoughts and writings by ${s.name}.`} sheet>
+  <div class="np">
   <Masthead />
   <div class="front">
     <div class:list={["entries", { soon: !all.length }]}>
@@ -14,5 +15,6 @@ const s = await settings();
       {!all.length && <h2>Coming soon!</h2>}
     </div>
     <aside>{s.column.map(c => <section><h3>{c.title}</h3><p>{c.text}</p></section>)}<Owl /></aside>
+  </div>
   </div>
 </Paper>

@@ -28,7 +28,7 @@
 .front { display: grid; grid-template-columns: 1fr 250px; min-height: 480px; }
 .entries { padding: 26px 34px 0 0; }
 .entries a { display: block; padding: 20px 0; text-decoration: none; } .entries a + a { border-top: 1px solid #1917144d; }
-.entries a:first-child { padding-top: 0; }
+.entries a:first-child { padding-top: 0; } .entries a:last-child { padding-bottom: 24px; border-bottom: 1px solid #1917148c; }
 .entries h2 { margin: 0; font: 800 clamp(26px, 3.6cqw, 32px)/1.1 var(--head); letter-spacing: -.008em; text-wrap: balance; }
 .entries p { margin: 5px 0 7px; font: italic 500 18px/1.4 var(--head); }
 .entries small { font-size: 16px; color: #5c564c; }
@@ -55,6 +55,7 @@ aside section:first-child p::first-letter { float: left; padding: 3px 6px 0 0; f
 .by { margin: -6px 0 22px; padding-bottom: 12px; border-bottom: 1px solid; font-size: 16px; font-style: italic; }
 .end { margin: 26px 0 34px; text-align: center; font-size: 24px; }
 @container (max-width: 640px) {
+  .entries a:last-child { padding-bottom: 0; border-bottom: 0; }
   .front { grid-template-columns: 1fr; gap: 26px; min-height: 0; } .entries { padding: 22px 0 0; } .entries.soon { padding: 64px 0 44px; } aside { border: 0; border-top: 1px solid; } aside section { padding-inline: 0; }
   .mast p { display: block; text-align: center; } .mast p span { display: none; }
 }

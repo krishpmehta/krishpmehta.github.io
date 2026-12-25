@@ -15,7 +15,7 @@ const get = url => {
 /* onChange(kind | null): the camera leans in, or sits back */
 export const makeViews = ({ calm, onChange }) => {
   const d = document.querySelector('#view'), box = d.querySelector('.in'), [title, link, shut] = d.querySelector('header').children, home = document.title;
-  let now = null, turn = 0, run = null;
+  let now = null, turn = 0, run = null, path = null;
   /* the sheet always moves on from where it is right now, so it can turn round halfway */
   const move = (from, to, duration, done) => {
     const c = getComputedStyle(d), at = from ?? { transform: c.transform, opacity: c.opacity };
@@ -29,13 +29,18 @@ export const makeViews = ({ calm, onChange }) => {
     if (fresh) { now = k; onChange(k); }
     try {
       const doc = k === 'projects' ? null : await get(url); // the sheet rises while the camera leans in
+      const deck = doc?.querySelector('.broadsheet') && await import('./wrapped.js'); // the front page and the Wrapped decks
       if (mine !== turn) return;
       d.dataset.k = k; d.setAttribute('aria-label', v.title ?? 'The Dispatch'); box.className = 'in'; title.textContent = v.title ?? ''; link.textContent = v.link?.[0] ?? ''; if (v.link) link.href = v.link[1]; else link.removeAttribute('href');
-      if (doc) { box.replaceChildren(document.importNode(doc.querySelector('main'), true)); document.title = doc.title; if (k === 'map') import('../map/globe.js').then(m => m.mount(box.querySelector('.places'), { calm })); }
+      path = url;
+      const sheet = deck && !fresh && d.open && box.querySelector('.broadsheet');
+      if (sheet) { deck.turnTo(sheet, document.importNode(doc.querySelector('.broadsheet').firstElementChild, true)); document.title = doc.title; }
+      else if (doc) { box.replaceChildren(document.importNode(doc.querySelector('main'), true)); document.title = doc.title; deck?.mount(box.querySelector('.wrapped')); if (k === 'map') import('../map/globe.js').then(m => m.mount(box.querySelector('.places'), { calm })); }
       else { box.innerHTML = `<iframe title="Krish's projects" src="${v.link[1]}"></iframe>`; const f = box.firstChild; f.onload = () => { try { const s = f.contentDocument.createElement('style'); s.textContent = 'html{scrollbar-width:thin;scrollbar-color:#4a4a4e #0000}'; f.contentDocument.head.append(s); } catch {} }; document.title = 'Projects – ' + home; }
       const up = d.open; d.classList.remove('off'); if (!up) d.showModal();
       if (!calm && (!up || run)) move(up ? null : { transform: v.from, opacity: 0 }, { transform: 'none', opacity: 1 }, 450);
       window.goatcounter?.count?.({ path: url }); // a page laid over the desk counts as a visit to it
+      box.querySelectorAll('.entries a').forEach(a => get(a.pathname).catch(() => pages.delete(a.pathname))); // so the turn starts at once
       box.scrollTop = 0; box.tabIndex = -1; box.focus({ preventScroll: true });
     } catch { location.href = url; }
   };
@@ -62,6 +67,6 @@ export const makeViews = ({ calm, onChange }) => {
       box.scrollBy(b.left + u * b.width - o.left - o.width / 2, b.top + w * b.height - o.top - o.height / 2);
     }
   };
-  addEventListener('popstate', () => { const k = kindOf(location.pathname); if (k) show(location.pathname, false); else hide(false); });
-  return { is: k => k in KIND, open: k => show(KIND[k].at, true), close: () => hide(true), get shown() { return d.open; }, warm: () => { ['paper', 'cv', 'photos', 'map'].forEach(k => get(KIND[k].at).catch(() => pages.delete(KIND[k].at))); import('../map/globe.js').then(m => (window.requestIdleCallback ?? setTimeout)(() => m.prime())).catch(() => {}); } };
+  addEventListener('popstate', () => { const k = kindOf(location.pathname); if (k && k === now && location.pathname === path) return; if (k) show(location.pathname, false); else hide(false); });
+  return { is: k => k in KIND, open: k => show(KIND[k].at, true), close: () => hide(true), get shown() { return d.open; }, get moving() { return !!run; }, warm: () => { ['paper', 'cv', 'photos', 'map'].forEach(k => get(KIND[k].at).catch(() => pages.delete(KIND[k].at))); import('../map/globe.js').then(m => (window.requestIdleCallback ?? setTimeout)(() => m.prime())).catch(() => {}); } };
 };

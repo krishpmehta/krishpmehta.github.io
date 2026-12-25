@@ -9,7 +9,10 @@ export async function getStaticPaths() {
 const { p } = Astro.props;
 const { Content } = await render(p);
 ---
-<Paper title={p.data.title} description={p.data.summary} hide={p.data.sample}>
+{p.data.pages ? <Paper title={p.data.title} description={p.data.summary} hide={p.data.sample} sheet>
+  <div class="wrapped"><Content /></div>
+  <noscript><style is:inline>.wrapped .shell { display: flex; grid-area: auto; }</style></noscript>
+</Paper> : <Paper title={p.data.title} description={p.data.summary} hide={p.data.sample}>
   <Masthead small />
   <article class="piece">
     <h1 class="head">{p.data.title}</h1>
@@ -18,4 +21,4 @@ const { Content } = await render(p);
     <div class="prose"><Content /></div>
     <p class="end" aria-hidden="true">❦</p>
   </article>
-</Paper>
+</Paper>}
