@@ -14,7 +14,7 @@ const data = { sentences: s.sentences, email: s.email, links, pins };
 ---
 <Base>
   <link slot="head" rel="preload" href="/fonts/gambarino.woff2" as="font" type="font/woff2" crossorigin>
-  <canvas id="c" role="img" aria-label="A desk at night, seen from the chair: a monitor, a newspaper, a speaker, a Raspberry Pi and a résumé."></canvas>
+  <canvas id="c" role="img" aria-label="A desk at night, seen from the chair: a monitor, a newspaper, a speaker, Lucy the robot owl with a Raspberry Pi round her neck, and a résumé."></canvas>
   <div id="list">
     <h1>{s.name}</h1>
     <p>{s.writer}</p>
@@ -31,6 +31,7 @@ const data = { sentences: s.sentences, email: s.email, links, pins };
   </div>
   <a id="spk" href={s.links.spotify} target="_blank" rel="noopener" aria-label="My music on Spotify"></a>
   <nav id="dock" aria-label="Links"></nav>
+  <div id="notes" aria-hidden="true"></div>
   <div id="toast" role="status"></div>
   <dialog id="view"><header><b></b><a target="_blank" rel="noopener"></a><button type="button">Back to the desk</button></header><div class="in"></div></dialog>
   <script type="application/json" id="data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />

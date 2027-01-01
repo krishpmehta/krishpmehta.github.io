@@ -4,6 +4,11 @@ html:has(.room), .room { height: 100%; overflow: hidden; overscroll-behavior: no
 #c.on { opacity: 1; }
 #toast { position: fixed; left: 50%; bottom: max(36px, env(safe-area-inset-bottom)); translate: -50% 8px; z-index: 3; padding: 11px 20px; border-radius: 12px; background: #000000e6; color: var(--cream); font: 20px/1.2 var(--sign); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .25s, translate .25s; }
 #toast.on { opacity: 1; translate: -50% 0; }
+#notes div { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; }
+#notes span { position: absolute; left: 0; bottom: -3px; padding: 7px 13px 6px; background: #f0da92; color: #22304f; font: 400 19px/1.15 Kalam, cursive; white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; box-shadow: 0 0 0 1.5px #16110c, 0 6px 14px #0006; translate: -50% 10px; rotate: -2.5deg; opacity: 0; transition: opacity .22s, translate .35s cubic-bezier(.23,1,.32,1); }
+#notes .on span { opacity: 1; translate: -50% 0; pointer-events: auto; }
+@media (max-width: 760px) { #notes span { font-size: 15px; padding: 6px 10px 5px; } }
+@media (prefers-reduced-motion: reduce) { #notes span { transition: opacity .18s; translate: -50% 0; } }
 #spk, #dock > * { position: fixed; }
 #dock > * { left: 0; top: 0; width: 46px; height: 46px; display: block; border-radius: 12px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 #spk { border-radius: 14px; -webkit-tap-highlight-color: transparent; touch-action: none; }
