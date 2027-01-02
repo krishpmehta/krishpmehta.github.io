@@ -4,6 +4,7 @@ import '../styles/paper.css';
 import '../styles/wrapped.css';
 import '../styles/photos.css';
 import '../styles/map.css';
+import '../styles/music.css';
 import '../styles/desk.css';
 import { settings, places } from '../content';
 const s = await settings();
@@ -24,12 +25,13 @@ const data = { sentences: s.sentences, email: s.email, links, pins };
       <a href="/resume/" data-k="cv">Résumé</a>
       <a href="/photos/" data-k="photos">Photos</a>
       <a href="/map/" data-k="map">Map</a>
+      <a href="/music/" data-k="music">Music</a>
       {links.map(([n, u]) => <a href={u}>{n}</a>)}
       <a href={`mailto:${s.email}`}>Email</a>
       <a href="/privacy/">Privacy</a>
     </nav>
   </div>
-  <a id="spk" href={s.links.spotify} target="_blank" rel="noopener" aria-label="My music on Spotify"></a>
+  <a id="spk" href="/music/" aria-label="My music"></a>
   <nav id="dock" aria-label="Links"></nav>
   <div id="notes" aria-hidden="true"></div>
   <div id="toast" role="status"></div>

@@ -210,7 +210,7 @@ c.onpointerdown=e=>{if(e.pointerType!=='touch')return;hov=pick(e);ptr.set(0,0);h
 c.onclick=e=>{const t=pick(e);if(e.pointerType==='touch')ptr.set(0,0);if(foc){if(t?.key!==foc)view.close();return}if(t)open(t.key)};
 const list=$('#list nav');['monitor','lamp','iris'].forEach(k=>{const b=document.createElement('button');b.textContent=items[k].label;b.dataset.k=k;list.append(b)});list.onclick=e=>{const k=e.target.dataset.k;if(k&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();open(k)}};
 /* taskbar: real links laid over the icons on the monitor */
-const spkA=$('#spk');spkA.onpointerenter=spkA.onpointerdown=spkA.onfocus=()=>{hov=items.music;heat()};spkA.onpointerleave=spkA.onblur=()=>{hov=null;heat()};
+const spkA=$('#spk');spkA.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();view.open('music')};spkA.onpointerenter=spkA.onpointerdown=spkA.onfocus=()=>{hov=items.music;heat()};spkA.onpointerleave=spkA.onblur=()=>{hov=null;heat()};
 const dock=$('#dock');
 apps.forEach(([n,u],i)=>{const a=document.createElement('a');a.setAttribute('aria-label',n);a.href=u;if(n==='Email')a.addEventListener('click',()=>navigator.clipboard?.writeText(D.email).then(()=>toast(D.email+' copied'),()=>toast(D.email)));else if(n==='Photos')a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();open('photos')});else{a.target='_blank';a.rel='noopener'}
  a.draggable=false;a.onfocus=()=>{if(a.matches(':focus-visible'))kf=i};a.onblur=()=>kf=-1;a.addEventListener('click',()=>{if(!calm)ds[i].b=1});dock.append(a)});
@@ -283,7 +283,7 @@ const tick=ms=>{requestAnimationFrame(tick);t0??=ms;const t=clock=(ms-t0)/1000,d
   lucy.tick({t,dt,cam,gaze:foc?null:gaze,cheer:!foc&&(hov===items.projects||since('projects')>=0&&since('projects')<NOTE),open:foc==='projects'})}noteTick();
  dockTick(dt);{const v=new T.Vector3();let a=1e9,b=1e9,c2=-1e9,d=-1e9;for(const x of [-1.2,1.2])for(const y of [.08,.88])for(const z of [-.45,.45]){items.music.g.localToWorld(v.set(x,y,z)).project(cam);const X=(v.x+1)/2*W,Y=(1-v.y)/2*H;a=Math.min(a,X);b=Math.min(b,Y);c2=Math.max(c2,X);d=Math.max(d,Y)}const s=`left:${a}px;top:${b}px;width:${c2-a}px;height:${d-b}px;visibility:${foc?'hidden':'visible'}`;if(spkA.k!==s){spkA.k=s;spkA.style.cssText=s}}
  if(!warm||phone&&view.shown&&!view.moving){idle++;return} // a page laid over a phone hides the whole desk
- const s=stamp(t),z=quiet(t);if(s!==prev||z!==hush&&ms-at>28){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;hush=z;at=ms;idle=0;ink.render(cam,lampI,now,irI,halo,outside)}else{drew=false;idle++}};
+ const s=stamp(t),z=quiet(t);if(s!==prev||z!==hush&&ms-at>28&&!(foc==='music'&&view.shown)){if(ready&&drew)pace(dt);drew=prev!=='';prev=s;hush=z;at=ms;idle=0;ink.render(cam,lampI,now,irI,halo,outside)}else{drew=false;idle++}};
 const shaders=ink.warm(cam).then(()=>warm=true);requestAnimationFrame(tick);
 const fonts=['600 40px "Geist Variable"','400 40px Gambarino','900 40px "Playfair Display Variable"','italic 500 40px "Playfair Display Variable"','700 40px UnifrakturCook','400 20px "Old Standard TT"','400 40px "Kalam"'].map(f=>document.fonts.load(f));
 const got=Promise.allSettled(fonts);let early=false;Promise.all([Promise.race([got.then(()=>early=true),new Promise(r=>setTimeout(r,2500))]),shaders]).then(()=>{redraw.forEach(x=>x.draw());scr.draw();$('#c').classList.add('on');if(calm){ready=true;lampI=1}else setTimeout(()=>ready=true,350);setTimeout(view.warm,600)});got.then(()=>{if(!early)redraw.forEach(x=>x.draw())}); // fonts that came late: draw again

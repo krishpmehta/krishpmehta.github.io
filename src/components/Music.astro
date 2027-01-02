@@ -1,0 +1,36 @@
+---
+// What pops out of the speaker: Music Wrapped as a big LP, the songs of the month as marbled records and Spotify itself as the last one. /music/wrapped/ is the same with Wrapped already open.
+import Base from '../layouts/Base.astro';
+import Back from './Back.astro';
+import Wrapped from './Wrapped.astro';
+import '../styles/music.css';
+import { settings } from '../content';
+interface Props { wrapped?: boolean }
+const { wrapped = false } = Astro.props;
+const { spotify } = (await settings()).links;
+const month = 'December';
+const singles = [['Sukoon', 'Gini', '1WXLlS4NR1Fzg44gF54ESK'], ['Tum Se Tum Tak', 'Niyam', '4uAQEXmgvtEDKQgeyYrlUd'], ['Yeh Duniya Jala Do', 'Janisht Joshi', '15Z1xuTPQjErBcsaFpunGg'], ['Sharmeeli', 'Frappe Ash, toorjo dey', '1zaDxoxv6CjrS9sLarRs8a']]; // title, artists, Spotify id: change these and the month, nothing else. Four fit.
+---
+<Base title={wrapped ? 'Music Wrapped 2026' : 'Music'} description={wrapped ? '69,141 minutes of music: what Krish Mehta listened to in 2026.' : 'What Krish Mehta listens to, and his Music Wrapped 2026.'}>
+  <Back light />
+  <main class="room" data-void>
+    <div class="shelf" data-void>
+      <a class="lp" href="/music/wrapped/" aria-label="Open Music Wrapped 2026">
+        <span class="vinyl" aria-hidden="true"><canvas></canvas><i></i></span>
+        <span class="sleeve"><canvas aria-hidden="true"></canvas><b>Music<br>Wrapped<br>2026</b><span class="play" aria-hidden="true"></span></span>
+      </a>
+      <div class="singles" data-void>
+        <h2>On repeat <br>in {month}</h2>
+        {singles.map(([t, a, id], i) => <a class="single" href={`https://open.spotify.com/track/${id}`} target="_blank" rel="noopener" style={`--i:${i}`}><span class="vinyl" aria-hidden="true"><canvas></canvas><i></i></span><span class="words"><b>{t}</b><span>{a}</span></span></a>)}
+        <a class="single mine" href={spotify} target="_blank" rel="noopener" style={`--i:${singles.length}`}><span class="vinyl" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M22 36Q52 26 80 42M26 52Q52 44 74 57M30 67Q51 61 68 71" /></svg><i></i></span><span class="words"><b>My Spotify</b><span>Everything else I play</span></span></a>
+      </div>
+    </div>
+    {wrapped && <Wrapped spotify={spotify} />}
+    <template><Wrapped spotify={spotify} /></template>
+  </main>
+  <script>
+    import { mount } from '../music/room.js';
+    const room = mount(document.querySelector('.room'));
+    addEventListener('popstate', () => room.sync());
+  </script>
+</Base>

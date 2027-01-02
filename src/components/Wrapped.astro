@@ -1,0 +1,23 @@
+---
+// The cards of Music Wrapped 2026. Minutes, top fives, genre and age are from the Spotify Wrapped cards;
+// the rest was worked out from AIOS\Systems\Wrapped\spotify_2026.json in the vault.
+interface Props { spotify: string }
+const { spotify } = Astro.props;
+const artists = ['Aditya Rikhari', 'Pritam', 'Arijit Singh', 'Ritviz', 'Alec Benjamin'];
+const songs = ['Love Me Not', 'Sahiba', 'Love Me Not', 'Nasamajh', 'For A Reason'];
+const years = [2, 3, 3, 1, 2, 4, 6, 8, 7, 11, 25, 27, 37, 44, 48, 36, 44, 63, 68, 58, 58, 66, 89, 76, 101, 62, 34]; // my 1,000 most played songs by release year, 2000 to 2026
+const likes = [7, 3, 7, 7, 2, 2, 5, 4, 1, 1, 3, 8];
+---
+<div class="story" role="region" aria-label="Music Wrapped 2026">
+  <canvas aria-hidden="true"></canvas>
+  <div class="dots" aria-hidden="true">{Array.from({ length: 7 }, () => <i></i>)}</div>
+  <section class="card cover on"><h1>Music<br>Wrapped<br>2026</h1><p class="tap">Tap to start</p></section>
+  <section class="card"><p>I listened for</p><h2 class="big" data-count="69141">69,141</h2><p>minutes. That is 48 days, without a break.</p></section>
+  <section class="card"><div class="discs"><b style="--d:58"><em>1,152 h</em>music</b><b style="--d:41.9"><em>600 h</em>studying</b></div><h2>Almost two hours of music for every hour of studying.</h2></section>
+  <section class="card"><p>My top artists</p><ol class="top">{artists.map(a => <li>{a}</li>)}</ol></section>
+  <section class="card"><p>Spotify says my ears are</p><h2 class="big" data-count="32">32</h2><div class="years" role="img" aria-label="My 1,000 most played songs by release year: most are from after 2010, with a peak in 2024.">{years.map((n, i) => <i class:list={{ lit: i === 24 }} style={`--h:${(n / 101).toFixed(3)};--i:${i}`}></i>)}</div><div class="axis" aria-hidden="true"><span>2000</span><span>2026</span></div></section>
+  <section class="card"><div class="likes" role="img" aria-label="Songs liked per month, January to December: 7, 3, 7, 7, 2, 2, 5, 4, 1, 1, 3, 8.">{likes.map((n, m) => <div>{Array.from({ length: n }, () => <i></i>)}<span>{'JFMAMJJASOND'[m]}</span></div>)}</div><h2><span data-count="50">50</span> likes. All year.</h2><p>I am hard to impress.</p></section>
+  <section class="card sum"><h2>My 2026 in music</h2><div class="two"><div><p>Top artists</p><ol>{artists.map(a => <li>{a}</li>)}</ol></div><div><p>Top songs</p><ol>{songs.map(t => <li>{t}</li>)}</ol></div><div><p>Minutes listened</p><b>69,141</b></div><div><p>Top genre</p><b>Hindi Pop</b></div></div><a class="go" href={spotify} target="_blank" rel="noopener">Open my Spotify</a></section>
+  <button class="turn" type="button" aria-label="Previous card">←</button><button class="turn" type="button" aria-label="Next card">→</button>
+  <button class="shut" type="button" aria-label="Back to the records">✕</button>
+</div>
